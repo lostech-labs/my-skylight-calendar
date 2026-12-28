@@ -203,7 +203,7 @@ From top to bottom it shows:
 
 * **Sizing:** the band heights are set near the top of the file (`grid-template-rows`). If you change them, or hide the Home Assistant top bar with a kiosk mode, also update the line marked `CALENDAR HEIGHT`. The comments there explain the numbers.
 * **Fewer or more people:** remove or add `todo-list` cards in the two pages of the To-Do section.
-* **Kiosk:** to show this layout with the Windows kiosk scripts, pass the portrait dashboard's URL (ending in `/family-calendar-portrait`) to `windows-kiosk/3-install-kiosk.ps1 -Url ...`.
+* **Kiosk:** to show this layout with the Windows kiosk scripts, pass the portrait dashboard's URL (ending in `/family-calendar-portrait`) to `windows-kiosk/3-install-kiosk.ps1 -Url ...`. To use an old laptop running Linux as the display instead, see [linux-kiosk](linux-kiosk/README.md).
 * **Adding items:** the lists are check-off only on this screen. Add items from the Home Assistant app or the To-do lists panel. To clear ticked items, use the menu next to "Completed".
 * **Page arrow:** the current page is stored in a helper, so it is shared by every screen showing this dashboard.
 
