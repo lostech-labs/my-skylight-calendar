@@ -804,7 +804,7 @@ script:
             {% endfor %}
             {{ ns.f }}
       - condition: template
-        value_template: "{{ p_key in valid_players and iid != '' and price >= 0 and iid not in ['c_vil', 'k_wld', 'f_irn'] and iid not in owned_list and field != '' }}"
+        value_template: "{{ p_key in valid_players and iid != '' and price >= 0 and iid not in ['c_vil', 'k_trv'] and iid not in owned_list and field != '' }}"
       - choose:
           - conditions:
               - condition: template
@@ -824,7 +824,7 @@ script:
                   value: "{{ iid if cur_owned in ['', 'unknown'] else cur_owned ~ ',' ~ iid }}"
               - if:
                   - condition: template
-                    value_template: "{{ iid[:2] in ['c_', 'h_', 'g_', 'p_', 'k_', 'f_', 't_'] }}"
+                    value_template: "{{ iid[:2] in ['c_', 'h_', 'g_', 'p_', 'k_', 'w_', 'q_', 't_'] }}"
                 then:
                   - action: script.game_equip_item
                     data:
@@ -850,7 +850,7 @@ script:
         description: Player name
         required: true
       slot:
-        description: Slot key (c, h, g, p; k, f, t for epic cards; b for the hero, s for the style)
+        description: Slot key (c, h, g, p; k, w, q, t for the epic hero; b for the hero, s for the style)
         required: true
       item_id:
         description: Item ID to equip or empty string to clear slot
@@ -864,7 +864,7 @@ script:
           owned_list: "{{ (states('input_text.' ~ p_key ~ '_owned') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_2') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_3') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_4')).split(',') | map('trim') | reject('in', ['', 'unknown', 'unavailable']) | list }}"
           raw_eq: "{{ states('input_text.' ~ p_key ~ '_equipped') | string }}"
       - condition: template
-        value_template: "{{ p_key in valid_players and ((s_key in ['c', 'h', 'g', 'p', 'k', 'f', 't'] and (iid in ['', 'c_vil', 'k_wld', 'f_irn'] or iid in owned_list)) or (s_key == 'b' and iid in ['b', 'g']) or (s_key == 's' and iid in ['', 'e'])) }}"
+        value_template: "{{ p_key in valid_players and ((s_key in ['c', 'h', 'g', 'p', 'k', 'w', 'q', 't'] and (iid in ['', 'c_vil', 'k_trv'] or iid in owned_list)) or (s_key == 'b' and iid in ['b', 'g']) or (s_key == 's' and iid in ['', 'e'])) }}"
       - variables:
           # Rebuild "c=..;h=..;.." with the one slot changed
           new_eq: >-
@@ -872,7 +872,7 @@ script:
             {% for part in raw_eq.split(';') if '=' in part %}
               {% set ns.cur = dict(ns.cur, **{part.split('=')[0]: part.split('=')[1]}) %}
             {% endfor %}
-            {% for k in ['c', 'h', 'g', 'p', 'b', 'k', 'f', 't', 's'] %}
+            {% for k in ['c', 'h', 'g', 'p', 'b', 'k', 'w', 'q', 't', 's'] %}
               {% set v = iid if k == s_key else ns.cur.get(k, '') %}
               {% set ns.out = ns.out + [k ~ '=' ~ (v or ('c_vil' if k == 'c' else ''))] %}
             {% endfor %}

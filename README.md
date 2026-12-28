@@ -256,7 +256,7 @@ Each line in `Quest Recurring` is one chore, written as `Chore | who | when`:
 * **Levels & Badges:** Level = `lifetime ÷ 100 + 1` (spending points never lowers your level). Badges celebrate First Quest, 100 ★, 500 ★, 7-Day Streak, Cottage Keeper, 30-Day Legend, and Leading This Week.
 * **Character Customization & Shop (All 3 Viewing Modes):** Spend `★` points in the Shop on 116 things: 20 Costumes, 20 Hats, 20 pieces of Chore Gear, 16 Pets and 40 Cottage Decorations, or on real-world Family Rewards. (The Meadow Adventurer tunic is free.)
 * **Two Heroes:** Everyone picks the boy or the girl hero with the two round buttons on their **Hero** tab. All costumes, hats and gear fit both. Mom starts as the girl and everyone else as the boy.
-* **Epic Style for Teens:** The **Storybook / Epic** switch on the **Hero** tab changes the game to a dark fantasy look for that person only. Their hero becomes a full-art collectible card, and the Shop sells champions, card frames and titles. Stars, streaks, tasks and the weekly boss stay shared, and switching back loses nothing. See [docs/epic-art.md](docs/epic-art.md) for adding more pictures.
+* **Epic Style for Teens:** The **Storybook / Epic** switch on the **Hero** tab changes the game to a dark, painted fantasy look for that person only. They get a realistic hero (man or woman) with 12 sets of armor, 6 weapons, 12 companions and 12 titles to earn. Stars, streaks, tasks and the weekly boss stay shared, and switching back loses nothing. See [docs/epic-art.md](docs/epic-art.md) for the pictures.
 * **Streak-Unlocked One-Room Cottage:** Achieving a **7-day best streak** (configurable via `input_number.game_home_unlock_streak`) permanently unlocks each player's personal one-room cottage (`14d` expands decor slots and unlocks Evening Lantern Glow; `30d` raises it to 20 decor slots). Drag furniture anywhere inside the room to save its layout.
 * **Parent Controls (`🔧 Parents`):** Edit `todo.quest_chores` / `todo.quest_rewards`, adjust points, tune `game_todo_points` or `game_home_unlock_streak`, and tap **Start New Day** to clear completed tasks and deal the day's chores yourself, without deducting earned points.
 
@@ -271,7 +271,7 @@ python -m http.server 8123
 ### 6. Updating From an Earlier Version
 1. Replace `packages/family_game.yaml`, the whole `www/skylight-quest/` folder and your dashboard code, keeping any entity IDs you changed.
 2. Create the `Quest Recurring` list if you don't have it yet, then **restart** Home Assistant (reloading YAML is not enough).
-3. Refresh the browser with its cache cleared, or add `?v=4` (or the next number) to the card's URL under **Resources**.
+3. Refresh the browser with its cache cleared, or add `?v=5` (or the next number) to the card's URL under **Resources**.
 
 Points, streaks, outfits and cottages are kept. If you come from a version without weekly stars, those start at 0.
 

@@ -413,7 +413,7 @@ export class MockHassServer {
         p.points -= cost;
         owned.push(iid);
         p.owned = owned.join(",");
-        if (/^[chgpkft]_/.test(iid)) {
+        if (/^[chgpkwqt]_/.test(iid)) {
           this._setEquipSlot(p, iid[0], iid);
         }
         this._save();
@@ -435,7 +435,7 @@ export class MockHassServer {
   }
 
   _setEquipSlot(p, slot, iid) {
-    const map = { c: "c_vil", h: "", g: "", p: "", b: "", k: "", f: "", t: "", s: "" };
+    const map = { c: "c_vil", h: "", g: "", p: "", b: "", k: "", w: "", q: "", t: "", s: "" };
     for (const part of (p.equipped || "").split(";")) {
       const [k, v] = part.split("=");
       if (k in map && v) map[k] = v;

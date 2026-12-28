@@ -1,53 +1,29 @@
-# Epic Style: Picture List
+# Epic Style: Pictures
 
-Pictures to generate for the epic style. Send them in any order; each one is useful by itself.
+The epic style uses painted, layered pictures in `www/skylight-quest/art/epic/`:
 
-**Style text.** Add this to the end of every prompt so the set matches:
+| Files | What | Size |
+|---|---|---|
+| `b_*.webp`, `g_*.webp` | The man and the woman in the 12 outfits | 620 × 880, transparent, all in the same pose |
+| `w_*.webp` | Weapons, held in the raised fist | up to 640 high, transparent |
+| `q_*.webp` | Companions | up to 640 high, transparent |
+| `mist.jpg` | Backdrop behind the hero | 1000 × 1000 |
 
-> Painted fantasy book cover in the style of 1980s–90s paperback oil and airbrush art. Dramatic warm key light from the upper left, cool rim light, rich saturated color, visible brushwork, highly detailed armor and fabric. No text, no logo, no border, no watermark.
+Names, prices and positions are in `OUTFITS`, `ARMS`, `COMPANY` and `EPIC_HAND` near the top of `skylight-quest-card.js`.
 
-**Sizes.** Use the largest size the generator offers. JPG or PNG are both fine.
+## Still to generate
 
-## 1. Map (most important)
+Start every prompt with this style, so the set matches:
 
-The storybook map is only darkened for now, so this makes the biggest difference.
+> Painted fantasy art in the style of 1980s-90s paperback covers: oil and airbrush, rich saturated color, visible brushwork, realistic anatomy, highly detailed leather, fur, steel and cloth. Warm key light from the upper left, cool blue rim light from the right. Heroic, serious, epic mood. No text, letters, logos, borders or watermark.
 
-* **Landscape, 16:9:** *High bird’s-eye view of an epic fantasy land as a painted game map. A clearly visible pale winding road runs from a small walled village at the lower left, past a lake with a dragon, over a great stone bridge across a gorge, along a mountain ridge lined with burning beacons, up to a huge glowing citadel at the upper right. Dark forests, snowy peaks, storm clouds at the edges. Keep the bottom fifth of the picture simple.*
-* **Portrait, 3:4:** the same text, with the village at the bottom right and the citadel at the top.
+A plain, darker or lighter background and clear space between the items are enough; they do not have to be on a single flat color.
 
-The road has to be easy to see, because the players stand on it.
-
-## 2. Weekly bosses (4 pictures, square or portrait)
-
-| Boss | Prompt |
-|---|---|
-| replaces Sock Goblin | *A hulking goblin warlord in scavenged armor with trophies on his back, swamp and torchlight.* |
-| replaces Dust Bunny King | *A towering wraith king made of ash and tattered cloth, hollow glowing eyes, ruined throne room.* |
-| replaces Laundry Golem | *A colossal stone golem with glowing cracks and moss, climbing out of a mountainside.* |
-| replaces Crumb Kraken | *A sea leviathan with huge tentacles rising around a ship in a violent storm.* |
-
-## 3. More champions (portrait, 2:3)
-
-Start every prompt with *"Waist-up portrait of"*. Leave a little room above the head and keep the face in the upper third, looking toward the viewer.
-
-| Champion | Prompt |
-|---|---|
-| A frost-born shieldmaiden | *A tall woman with pale braided hair, fur-lined steel armor and a round shield, breath misting, snowy ridge behind her.* |
-| A storm-calling knight | *A young woman in blue-steel plate with glowing blue seams, one hand raised with lightning around it, black thunderheads.* |
-| A forest ranger | *A woman in a deep green hooded cloak drawing a longbow, sunbeams through giant ancient trees.* |
-| A rune scholar | *A dark-skinned woman in layered indigo robes, glowing golden runes circling her open book, ruined library.* |
-| A dragon rider | *A woman with cropped red hair in scaled leather armor, a huge bronze dragon’s head just behind her shoulder.* |
-| A plate knight | *A dark-skinned man in battered silver plate armor and a torn blue cloak, castle on a cliff at dawn.* |
-| A shadow scout | *A lean man in black leather and a hood, two curved daggers, moonlit rooftops and mist.* |
-| A mountain smith-lord | *A broad bearded dwarf king with a rune-carved war hammer, forge fire and a hall of pillars.* |
-| An ember mage | *A young man in charcoal robes with fire running along his staff, volcano and falling ash.* |
-| An elven warden | *A silver-haired elf with a slender glaive and leaf-shaped armor, waterfall city behind.* |
-
-## 4. Stronghold (landscape, 16:9)
-
-*Empty great hall of a mountain fortress seen straight on: stone floor in the lower third, bare back wall, tall window on the left, heavy door on the right, warm torchlight, no people and no furniture.* This would replace the cottage room.
-
-## Adding a champion by hand
-
-1. Save the picture as `www/skylight-quest/art/epic/k_xyz.jpg` (any three letters).
-2. Add a line to `CHAMPIONS` in `skylight-quest-card.js`. `face` is the middle of the face and the width of the round portrait, in % of the picture.
+1. **Quest map, wide** (16:9): High bird's-eye view of an epic fantasy land. One wide, pale, unbroken road is easy to follow all the way: from a walled village at the lower left, past a lake with a dragon, across a great stone bridge over a gorge, along a ridge lined with burning beacons, up to a huge citadel at the upper right. Forests, snowy peaks, sunset sky. Keep the bottom fifth calm and simple. No people.
+2. **Quest map, tall** (3:4): The same land and places as the attached map. The road starts at a village at the bottom right and winds back and forth up to the citadel at the top center. Keep the right edge calm and simple. No people.
+3. **Four bosses** (square, 2×2): Four menacing full-body monsters: hulking goblin warlord in scavenged armor; towering wraith king of ash and tattered cloth with glowing eyes; colossal stone golem with glowing cracks; sea leviathan with huge tentacles rising from a wave.
+4. **Stronghold hall** (16:9): Empty great hall of a mountain fortress, seen straight on. Bare stone back wall, open stone floor in the lower 40%, heavy ceiling beams, tall arched window at the far left, iron-bound door at the far right. Warm torchlight. No furniture, no people.
+5. **Large furniture** (square, 3×3): Nine pieces, seen from the front: carved throne, stone fireplace, four-poster bed with furs, long feasting table, bookcase of old tomes, weapon rack, armor on a stand, war table with a map, iron-bound chest.
+6. **Headgear** (square, 3×3): Nine empty pieces, seen straight from the front, no heads inside: horned iron helm, winged silver helm, great helm with a red plume, dragon-skull helm, black spiked crown, gold king's crown, silver circlet with a blue gem, dark green hood, wolf-pelt hood.
+7. **Swords** (16:9, 6 in a row): Six swords, perfectly vertical, points up: plain longsword, huge rune-carved greatsword, curved elven blade, flaming sword, pale sword of glowing blue mist, jagged black sword.
+8. **Long weapons** (16:9, 6 in a row): Six weapons, perfectly vertical, heads up: gnarled staff with a glowing crystal, storm spear, moon-shaped glaive, scythe, war banner on a pole, fire staff with an ember orb.

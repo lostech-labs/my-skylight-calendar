@@ -114,7 +114,7 @@ const WEATHER = {
 };
 
 // Raise this when pictures change, so browsers fetch them again
-const ART_VERSION = 4;
+const ART_VERSION = 5;
 
 const EVENT_REFRESH_MS = 5 * 60 * 1000;
 const SEEN_KEY = "skylight_quest_seen_v1";
@@ -300,23 +300,63 @@ const FIT = {
 // Gear carried in front of the hand instead of gripped by it
 const GEAR_IN_FRONT = new Set(["g_spg", "g_shd", "g_bok"]);
 
-// --- Epic style: each person can switch from the storybook to collectible full-art cards ---
-// face: middle of the face and width of the round portrait, in % of the picture
-const CHAMPIONS = [
-  { id: "k_wld", slot: "k", name: "Marcher of the Wilds", cost: 0,   face: [49, 15, 46], desc: "He crossed the burning steppe with one sword and no map." },
-  { id: "k_oth", slot: "k", name: "Oathblade Warden",     cost: 120, face: [54, 18, 46], desc: "He swore to hold the pass. No one has ever tested it twice." },
+// --- Epic style: each person can switch from the storybook to painted fantasy heroes ---
+// Pictures: art/epic/b_<outfit>.webp (man) and g_<outfit>.webp (woman), all 620 x 880 in the same pose
+const OUTFITS = [
+  { id: "k_trv", slot: "k", name: "Road-Worn Traveler",  cost: 0,   desc: "A plain cloak, good boots, and a very long road." },
+  { id: "k_sct", slot: "k", name: "Night Scout",         cost: 40,  desc: "Black leather and quiet feet. Nobody saw a thing." },
+  { id: "k_rng", slot: "k", name: "Greenwood Ranger",    cost: 50,  desc: "The forest keeps its paths open for this cloak." },
+  { id: "k_wld", slot: "k", name: "Marcher of the Wilds", cost: 60, desc: "Fur, leather, and a winter that gave up first." },
+  { id: "k_kni", slot: "k", name: "Oath Knight",         cost: 80,  desc: "Steel to hold the line, blue so friends can find it." },
+  { id: "k_stm", slot: "k", name: "Storm Mage",          cost: 90,  desc: "The runes hum shortly before the thunder does." },
+  { id: "k_emb", slot: "k", name: "Ember Mage",          cost: 110, desc: "The seams never quite stopped burning." },
+  { id: "k_elf", slot: "k", name: "Silverleaf Warden",   cost: 120, desc: "Each plate is hammered as thin as a leaf, and none has broken." },
+  { id: "k_blk", slot: "k", name: "Thornplate Outcast",  cost: 130, desc: "Not here to be liked. Here to be there when it counts." },
+  { id: "k_slt", slot: "k", name: "Stormlit Plate",      cost: 150, desc: "Heavy as a cliff, until the light wakes up in it." },
+  { id: "k_drg", slot: "k", name: "Dragonscale Slayer",  cost: 170, desc: "The dragon was asked first. It said no." },
+  { id: "k_kng", slot: "k", name: "High Sovereign",      cost: 200, desc: "A crown is optional. The cape does the talking." },
 ];
 
-const FRAMES = [
-  { id: "f_irn", slot: "f", name: "Wrought Iron",  cost: 0,   desc: "Plain, black and unbreakable." },
-  { id: "f_brz", slot: "f", name: "Old Bronze",    cost: 40,  desc: "Dug out of a barrow that should have stayed shut." },
-  { id: "f_slv", slot: "f", name: "Moonsilver",    cost: 60,  desc: "It only tarnishes when someone lies." },
-  { id: "f_frs", slot: "f", name: "Frostbound",    cost: 80,  desc: "Cut from ice that has never seen a summer." },
-  { id: "f_emb", slot: "f", name: "Emberforged",   cost: 90,  desc: "Still warm from the mountain's heart." },
-  { id: "f_gld", slot: "f", name: "Dragon Gold",   cost: 110, desc: "Its last owner had wings and a temper." },
-  { id: "f_vod", slot: "f", name: "Voidtouched",   cost: 130, desc: "Look too long and it looks back." },
-  { id: "f_stm", slot: "f", name: "Stormglass",    cost: 150, desc: "Lightning, caught and polished." },
+// grip: the point of the picture that sits in the hand, in %; h: height in the 900 x 880 scene
+const ARMS = [
+  { id: "w_mac", slot: "w", name: "Spiked Mace",       cost: 35, grip: [50, 70], h: 330, desc: "Simple questions, simple answers." },
+  { id: "w_shl", slot: "w", name: "Wolfhead Shield",   cost: 40, grip: [40, 46], h: 250, front: true, desc: "It growls at whatever comes too close." },
+  { id: "w_bow", slot: "w", name: "Yew Longbow",       cost: 45, grip: [22, 50], h: 520, desc: "Older than the kingdom, and still faster." },
+  { id: "w_lan", slot: "w", name: "Ghostflame Lantern", cost: 50, grip: [50, 5], h: 210, desc: "Burns blue when something old is listening." },
+  { id: "w_axe", slot: "w", name: "Rune-Edged Axe",    cost: 60, grip: [50, 62], h: 440, desc: "Both edges have a name. Only one is polite." },
+  { id: "w_ham", slot: "w", name: "Mountain Hammer",   cost: 75, grip: [45, 66], h: 420, desc: "Takes a stubborn arm and a flat floor." },
 ];
+
+// x: middle of the feet, y: ground line, h: height in the same scene; back: stands behind the hero
+const COMPANY = [
+  { id: "q_rvn", slot: "q", name: "Carrion Raven",     cost: 40,  x: 690, y: 862, h: 200, desc: "Knows every secret and shares about half." },
+  { id: "q_owl", slot: "q", name: "Winter Owl",        cost: 50,  x: 690, y: 862, h: 215, desc: "Judges silently. Is usually right." },
+  { id: "q_wlf", slot: "q", name: "Dire Wolf",         cost: 60,  x: 700, y: 866, h: 320, desc: "Chose you. That is how it works." },
+  { id: "q_stg", slot: "q", name: "Lightcrown Stag",   cost: 80,  x: 700, y: 840, h: 600, back: true, desc: "Where it walks, the frost lets go." },
+  { id: "q_pan", slot: "q", name: "Shadow Panther",    cost: 90,  x: 700, y: 866, h: 290, desc: "You will hear it only if it wants you to." },
+  { id: "q_gol", slot: "q", name: "Mossback Golem",    cost: 100, x: 715, y: 864, h: 330, desc: "Slept for a thousand years. Still a bit grumpy." },
+  { id: "q_ber", slot: "q", name: "Armored Bear",      cost: 110, x: 690, y: 846, h: 430, back: true, desc: "Forged its own opinions, and its own armor." },
+  { id: "q_hrs", slot: "q", name: "Black Destrier",    cost: 130, x: 690, y: 836, h: 640, back: true, desc: "Has never lost a charge or refused an apple." },
+  { id: "q_grf", slot: "q", name: "Cliff Griffin",     cost: 140, x: 690, y: 842, h: 520, back: true, desc: "Half eagle, half lion, entirely in charge." },
+  { id: "q_spr", slot: "q", name: "Storm Spirit",      cost: 150, x: 720, y: 800, h: 520, back: true, desc: "A piece of the storm that decided to stay." },
+  { id: "q_phx", slot: "q", name: "Ember Phoenix",     cost: 160, x: 710, y: 700, h: 470, back: true, desc: "Ends well. Then starts again." },
+  { id: "q_dra", slot: "q", name: "Bronze Drake",      cost: 180, x: 700, y: 866, h: 360, desc: "Small for a dragon. Do not say so." },
+];
+// Middle of the raised fist in the 900 x 880 scene, for [man, woman]
+const EPIC_HAND = {
+  k_trv: [[271, 308], [276, 326]],
+  k_sct: [[259, 301], [272, 309]],
+  k_rng: [[272, 308], [274, 325]],
+  k_wld: [[271, 308], [273, 326]],
+  k_kni: [[269, 309], [269, 324]],
+  k_stm: [[260, 301], [272, 308]],
+  k_emb: [[259, 300], [271, 309]],
+  k_elf: [[260, 302], [270, 292]],
+  k_blk: [[254, 304], [268, 294]],
+  k_slt: [[252, 301], [266, 309]],
+  k_drg: [[256, 304], [265, 291]],
+  k_kng: [[258, 303], [268, 294]],
+};
 
 const TITLES = [
   { id: "t_wan", slot: "t", name: "the Wanderer",       cost: 20,  desc: "For those who do not mind the long way round." },
@@ -347,15 +387,16 @@ const SHOP_CATS = [
 ];
 
 const EPIC_CATS = [
-  { id: "k", icon: "crown",    label: "Champions", items: CHAMPIONS },
-  { id: "f", icon: "sparkle",  label: "Frames",    items: FRAMES },
-  { id: "t", icon: "medal",    label: "Titles",    items: TITLES },
+  { id: "k", icon: "shirt",    label: "Armor",      items: OUTFITS },
+  { id: "w", icon: "axe",      label: "Weapons",    items: ARMS },
+  { id: "q", icon: "paw",      label: "Companions", items: COMPANY },
+  { id: "t", icon: "medal",    label: "Titles",     items: TITLES },
   ...SHOP_CATS.slice(4),
 ];
 const isEpic = (stats) => stats.equipped.s === "e";
 const catsFor = (stats) => (isEpic(stats) ? EPIC_CATS : SHOP_CATS);
-const WORN = new Set(["c", "h", "g", "p", "k", "f", "t"]); // slots that can be tried on
-const ALWAYS_ON = { c: "c_vil", k: "k_wld", f: "f_irn" };   // slots that are never empty; free from the start
+const WORN = new Set(["c", "h", "g", "p", "k", "w", "q", "t"]); // slots that can be tried on
+const ALWAYS_ON = { c: "c_vil", k: "k_trv" }; // slots that are never empty; free from the start
 
 // Places to try, in order, when a piece's usual spot in the room is taken
 const ROOM_SPOTS = {
@@ -384,11 +425,11 @@ function freeSpot(def, placed) {
   return { id: def.id, x: best.x, y: best.y };
 }
 
-const ALL_ITEMS = [...COSTUMES, ...HATS, ...GEAR, ...COMPANIONS, ...DECOR, ...CHAMPIONS, ...FRAMES, ...TITLES];
+const ALL_ITEMS = [...COSTUMES, ...HATS, ...GEAR, ...COMPANIONS, ...DECOR, ...OUTFITS, ...ARMS, ...COMPANY, ...TITLES];
 const ITEM_BY_ID = Object.fromEntries(ALL_ITEMS.map((item) => [item.id, item]));
 
 function parseEquipped(raw) {
-  const res = { h: "", g: "", p: "", t: "", b: "", s: "", ...ALWAYS_ON };
+  const res = { h: "", g: "", p: "", w: "", q: "", t: "", b: "", s: "", ...ALWAYS_ON };
   if (!raw || raw === "unknown" || raw === "unavailable") return res;
   for (const part of String(raw).split(";")) {
     const [k, v] = part.split("=");
@@ -1147,7 +1188,7 @@ class SkylightQuestCard extends HTMLElement {
   // Painted textures used from the stylesheet. Resolved against the page, because
   // a relative url() inside a custom property has no reliable base.
   _artVars() {
-    const files = { sign: "sign.png", "sign-next": "sign-next.png", rain: "wx-rain.png", snow: "wx-snow.png", wind: "wx-wind.png", peaks: "quest-map-landscape.jpg" };
+    const files = { sign: "sign.png", "sign-next": "sign-next.png", rain: "wx-rain.png", snow: "wx-snow.png", wind: "wx-wind.png", peaks: "quest-map-landscape.jpg", mist: "epic/mist.jpg" };
     return Object.entries(files)
       .map(([k, f]) => ` --art-${k}: url('${escHtml(new URL(this._art(f), document.baseURI).href)}');`)
       .join("");
@@ -1399,37 +1440,47 @@ class SkylightQuestCard extends HTMLElement {
   // Head and hat only, for round badges
   _renderFace(equipped) {
     if (equipped.s === "e") {
-      const [x, y, w] = ITEM_BY_ID[equipped.k].face;
-      const zoom = 100 / w; // the pictures are 2:3
-      return `<span class="sq-face"><img class="sq-face-art" style="width:${(zoom * 100).toFixed(1)}%; left:${(50 - x * zoom).toFixed(1)}%; top:${(50 - y * zoom * 1.52).toFixed(1)}%;" src="${escHtml(this._art(`epic/${equipped.k}.jpg`))}" alt="" draggable="false" /></span>`;
+      return `<span class="sq-face"><img class="sq-face-art" src="${escHtml(this._epicArt(equipped))}" alt="" draggable="false" /></span>`;
     }
     return `<span class="sq-face ${equipped.h ? "has-hat" : ""}">${this._renderFigure({ ...equipped, g: "" }, { pet: false })}</span>`;
   }
 
-  // A champion as a full-art collectible card
-  _renderEpicCard(equipped, sizeClass) {
-    const champion = ITEM_BY_ID[equipped.k];
-    const title = equipped.t ? ITEM_BY_ID[equipped.t].name : "";
+  _epicArt(equipped) {
+    return this._art(`epic/${equipped.b === "g" ? "g" : "b"}_${equipped.k.slice(2)}.webp`);
+  }
+
+  // The epic hero as a stack of pictures in a 900 x 880 scene: companion, hero,
+  // weapon, and then the fist once more so that it closes around the weapon.
+  _renderEpicFigure(equipped) {
+    const pct = (v, of) => `${((v / of) * 100).toFixed(2)}%`;
+    const art = (id) => escHtml(this._art(`epic/${id}.webp`));
+    const outfit = ITEM_BY_ID[equipped.k];
+    const arm = ITEM_BY_ID[equipped.w];
+    const pet = ITEM_BY_ID[equipped.q];
+    const hero = (cls = "") => `<img class="sq-efig-hero ${cls}" src="${escHtml(this._epicArt(equipped))}" alt="${cls ? "" : escHtml(outfit.name)}" draggable="false" />`;
+    const [hx, hy] = EPIC_HAND[equipped.k][equipped.b === "g" ? 1 : 0];
+    const petHtml = pet
+      ? `<img class="sq-efig-pet" style="left:${pct(pet.x, 900)}; bottom:${pct(880 - pet.y, 880)}; height:${pct(pet.h, 880)};" src="${art(pet.id)}" alt="${escHtml(pet.name)}" draggable="false" />`
+      : "";
+    const armHtml = arm
+      ? `<img class="sq-efig-arm" style="left:${pct(hx, 900)}; top:${pct(hy, 880)}; height:${pct(arm.h, 880)}; transform: translate(-${arm.grip[0]}%, -${arm.grip[1]}%);" src="${art(arm.id)}" alt="${escHtml(arm.name)}" draggable="false" />`
+      : "";
     return `
-      <div class="sq-ecard sq-ecard-${sizeClass} is-${equipped.f}">
-        <div class="sq-ecard-in">
-          <img src="${escHtml(this._art(`epic/${champion.id}.jpg`))}" alt="${escHtml(champion.name)}" draggable="false" />
-          <div class="sq-ecard-foot">
-            <div class="sq-ecard-name">${escHtml(equipped.name)}</div>
-            ${title ? `<div class="sq-ecard-title">${escHtml(title)}</div>` : ""}
-            <div class="sq-ecard-type">${escHtml(champion.name)}</div>
-            <div class="sq-ecard-lore">${escHtml(champion.desc)}</div>
-          </div>
-        </div>
-        <i></i><i></i><i></i><i></i>
-        <div class="sq-ecard-level">${equipped.level}</div>
+      <div class="sq-efig" style="--hx:${pct(hx - 140, 620)}; --hy:${pct(hy, 880)};">
+        <div class="sq-efig-ground"></div>
+        ${pet?.back ? petHtml : ""}
+        ${hero()}
+        ${armHtml}
+        ${arm && !arm.front ? hero("sq-efig-fist") : ""}
+        ${pet?.back ? "" : petHtml}
       </div>
     `;
   }
 
   _renderThumb(item, equipped) {
     if (item.slot === "t") return `<div class="sq-title-thumb">${escHtml(item.name)}</div>`;
-    if (item.slot === "k" || item.slot === "f") return this._renderEpicCard({ ...equipped, [item.slot]: item.id, t: "" }, "sm");
+    if (item.slot === "k") return `<img class="sq-ethumb" src="${escHtml(this._epicArt({ ...equipped, k: item.id }))}" alt="${escHtml(item.name)}" />`;
+    if (item.slot === "w" || item.slot === "q") return `<img src="${escHtml(this._art(`epic/${item.id}.webp`))}" alt="${escHtml(item.name)}" />`;
     const body = equipped.b;
     return item.slot === "c"
       ? this._renderFigure({ c: item.id, b: body })
@@ -1437,11 +1488,11 @@ class SkylightQuestCard extends HTMLElement {
   }
 
   _renderPaperDoll(equipped, sizeClass = "md", playerColor = "#fdbf6f") {
-    if (equipped.s === "e") return this._renderEpicCard(equipped, sizeClass);
+    const epic = equipped.s === "e";
     return `
-      <div class="sq-doll sq-doll-${sizeClass}" style="--player-color: ${escHtml(playerColor)};">
+      <div class="sq-doll sq-doll-${sizeClass} ${epic ? "is-epic-doll" : ""}" style="--player-color: ${escHtml(playerColor)};">
         <div class="sq-doll-aura"></div>
-        ${this._renderFigure(equipped)}
+        ${epic ? this._renderEpicFigure(equipped) : this._renderFigure(equipped)}
       </div>
     `;
   }
@@ -1487,7 +1538,7 @@ class SkylightQuestCard extends HTMLElement {
     const cottageLocked = activeStats.bestStreak < unlockStreak;
     const tabs = [
       { id: "quest",   icon: "map", label: "Quest" },
-      { id: "hero",    icon: "hero", label: isEpic(activeStats) ? "Champion" : "Hero" },
+      { id: "hero",    icon: "hero", label: "Hero" },
       { id: "shop",    icon: "bag", label: "Shop" },
       { id: "cottage", icon: cottageLocked ? "lock" : "cottage", label: "Cottage" },
     ];
@@ -1802,14 +1853,14 @@ class SkylightQuestCard extends HTMLElement {
         <div class="sq-stage-panel">
           ${this._renderPaperDoll(activeStats.equipped, "lg", `var(${activePlayer.colorVar}, ${activePlayer.color})`)}
           <div class="sq-picks">
-            ${epic ? "" : `<div class="sq-body-pick" role="group" aria-label="Hero">
-              ${[["b", "Boy"], ["g", "Girl"]]
+            <div class="sq-body-pick" role="group" aria-label="Hero">
+              ${(epic ? [["b", "Man"], ["g", "Woman"]] : [["b", "Boy"], ["g", "Girl"]])
                 .map(([id, label]) => `
                 <button class="${activeStats.equipped.b === id ? "is-active" : ""}" data-action="equip" data-slot="b" data-id="${id}" title="${label}" aria-label="${label}" aria-pressed="${activeStats.equipped.b === id}">
                   ${this._renderFace({ ...activeStats.equipped, b: id, h: "" })}
                 </button>`)
                 .join("")}
-            </div>`}
+            </div>
             <div class="sq-style-pick" role="group" aria-label="Style">
               ${[["", "Storybook"], ["e", "Epic"]]
                 .map(([id, label]) => `<button class="${activeStats.equipped.s === id ? "is-active" : ""}" data-action="equip" data-slot="s" data-id="${id}" aria-pressed="${activeStats.equipped.s === id}">${label}</button>`)
@@ -1817,7 +1868,7 @@ class SkylightQuestCard extends HTMLElement {
             </div>
           </div>
           <div class="sq-hero-stats">
-            <div class="sq-hero-name" style="color: var(${activePlayer.colorVar}, ${activePlayer.color});">${escHtml(activePlayer.name)} · Level ${activeStats.level}</div>
+            <div class="sq-hero-name" style="color: var(${activePlayer.colorVar}, ${activePlayer.color});">${escHtml(activePlayer.name)}${epic && activeStats.equipped.t ? ` ${escHtml(ITEM_BY_ID[activeStats.equipped.t].name)}` : ""} · Level ${activeStats.level}</div>
             <div class="sq-xp-row">
               <span>XP to Lv ${activeStats.level + 1}</span>
               <span>${activeStats.xpPct} / 100 ★</span>
@@ -1889,7 +1940,7 @@ class SkylightQuestCard extends HTMLElement {
 
       previewStageHtml = `
         <div class="sq-tryon-box">
-          <div class="sq-tryon-label">${isDecorPreview ? "Cottage Decor Preview" : isEpic(activeStats) ? "Card Preview" : "Live Hero Try-On"}</div>
+          <div class="sq-tryon-label">${isDecorPreview ? "Cottage Decor Preview" : "Live Hero Try-On"}</div>
           ${
             isDecorPreview
               ? `<div class="sq-decor-preview"><img src="${escHtml(this._art(`${previewItem.id}.png`))}" alt="${escHtml(previewItem.name)}" /></div>`
@@ -3675,7 +3726,7 @@ const STYLES = `
   }
   .is-epic .sq-brand-title, .is-epic .sq-tab, .is-epic .sq-panel-title, .is-epic .sq-hero-name,
   .is-epic .sq-subbtn, .is-epic .sq-boss-name, .is-epic .sq-tryon-title, .is-epic .sq-item-name,
-  .sq-ecard-name, .sq-ecard-title, .sq-title-thumb { font-family: "Quest Cinzel", "Trajan Pro", Georgia, serif; }
+  .sq-title-thumb { font-family: "Quest Cinzel", "Trajan Pro", Georgia, serif; }
   .is-epic .sq-ico { filter: grayscale(1) sepia(1) saturate(2.1) brightness(1.12); }
   .is-epic .sq-map-bg { filter: saturate(0.62) contrast(1.22) brightness(0.62); }
   .is-epic .sq-boss-art { filter: saturate(0.7) contrast(1.15) brightness(0.8); }
@@ -3694,50 +3745,30 @@ const STYLES = `
   .sq-style-pick { display: flex; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
   .sq-style-pick button { border: 0; padding: 7px 16px; font: inherit; font-size: 0.9em; font-weight: 700; color: var(--ink); background: rgba(var(--sheet), 0.7); cursor: pointer; }
   .sq-style-pick button.is-active { background: var(--gold); color: #17120a; }
-  .sq-face .sq-face-art { position: absolute; max-width: none; height: auto; }
+  .sq-face .sq-face-art { position: absolute; max-width: none; height: auto; width: 400%; left: -147%; top: -56%; }
 
-  /* Collectible card. Sizes are in em, so one font-size scales all of it. */
-  .sq-ecard {
-    --f1: #6d7078; --f2: #23252b; --f3: #a9adb6; --glow: rgba(0, 0, 0, 0);
-    position: relative; flex: 0 0 auto; box-sizing: border-box; width: 20em; height: 29.6em; padding: 0.72em; border-radius: 1.1em;
-    color: #f3ead2; font-size: 10px; text-align: left;
-    background: linear-gradient(135deg, var(--f3) 0%, var(--f1) 12%, var(--f2) 38%, var(--f1) 52%, var(--f2) 70%, var(--f3) 100%);
-    box-shadow: 0 0.6em 1.6em rgba(0, 0, 0, 0.55), 0 0 1.8em var(--glow), inset 0 0 0 0.12em rgba(0, 0, 0, 0.75), inset 0 0.12em 0.3em rgba(255, 255, 255, 0.35);
-  }
-  .sq-ecard-lg { font-size: 19px; }
-  .sq-ecard-md { font-size: 17px; }
-  .sq-ecard-cel { font-size: 11px; margin: 0 6px 34px; }
-  .sq-ecard-sm { font-size: 5.6px; }
-  .sq-root[data-mode="portrait"] .sq-ecard-lg, .sq-root[data-mode="portrait"] .sq-ecard-md { font-size: 13.5px; }
-  .sq-root[data-mode="portrait-half"] .sq-ecard-lg, .sq-root[data-mode="portrait-half"] .sq-ecard-md { font-size: 11px; }
-  .sq-ecard-in { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 0.5em; box-shadow: 0 0 0 0.14em #0b0a0e, 0 0 0 0.26em var(--f3); }
-  .sq-ecard-in > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-  .sq-ecard-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 1.6em rgba(0, 0, 0, 0.6); }
-  .sq-ecard-name { font-size: 2em; line-height: 1.1; letter-spacing: 0.03em; text-shadow: 0 0.08em 0.2em #000; }
-  .sq-ecard-foot { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 4.2em 3.4em 0.9em 1em; background: linear-gradient(180deg, rgba(10, 8, 14, 0), rgba(10, 8, 14, 0.86) 48%, rgba(10, 8, 14, 0.96)); }
-  .sq-ecard-title { font-size: 1.12em; color: #f0cf86; line-height: 1.2; }
-  .sq-ecard-type { font-size: 0.86em; font-weight: 700; letter-spacing: 0.03em; margin-top: 0.15em; }
-  .sq-ecard-lore { font-size: 0.76em; font-style: italic; opacity: 0.86; margin-top: 0.4em; padding-top: 0.4em; border-top: 0.1em solid var(--f1); line-height: 1.3; }
-  .sq-ecard-level { position: absolute; z-index: 2; right: -0.15em; bottom: -0.15em; width: 2.1em; height: 2.1em; font-size: 1.7em; display: flex; align-items: center; justify-content: center; font-family: "Quest Cinzel", Georgia, serif; font-weight: 700; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: radial-gradient(circle at 50% 35%, var(--f1), #0d0b11 72%); }
-  .sq-ecard > i { position: absolute; z-index: 1; width: 1.5em; height: 1.5em; transform: rotate(45deg); border-radius: 0.2em; background: linear-gradient(135deg, var(--f3), var(--f2)); box-shadow: 0 0 0 0.12em #0b0a0e; }
-  .sq-ecard > i:nth-of-type(1) { left: -0.3em; top: -0.3em; }
-  .sq-ecard > i:nth-of-type(2) { right: -0.3em; top: -0.3em; }
-  .sq-ecard > i:nth-of-type(3) { left: -0.3em; bottom: -0.3em; }
-  .sq-ecard > i:nth-of-type(4) { display: none; }
-  .sq-ecard-sm .sq-ecard-level, .sq-ecard-sm .sq-ecard-foot { display: none; }
-  .sq-ecard.is-f_brz { --f1: #8a5a30; --f2: #3b2110; --f3: #d79c62; }
-  .sq-ecard.is-f_slv { --f1: #9fb0c4; --f2: #4a586b; --f3: #eef5fc; --glow: rgba(190, 215, 245, 0.35); }
-  .sq-ecard.is-f_frs { --f1: #5fb2d6; --f2: #1b4766; --f3: #dff6ff; --glow: rgba(120, 210, 255, 0.55); }
-  .sq-ecard.is-f_emb { --f1: #c2491b; --f2: #2a0d08; --f3: #ffb14a; --glow: rgba(255, 110, 30, 0.6); }
-  .sq-ecard.is-f_gld { --f1: #c9952f; --f2: #6b430d; --f3: #ffe9a6; --glow: rgba(255, 200, 80, 0.45); }
-  .sq-ecard.is-f_vod { --f1: #57308a; --f2: #0c0616; --f3: #b78cf0; --glow: rgba(150, 80, 255, 0.6); }
-  .sq-ecard.is-f_stm { --f1: #2f7fd6; --f2: #0a1c44; --f3: #c9f2ff; --glow: rgba(70, 170, 255, 0.75); }
-  .sq-ecard-lg.is-f_emb, .sq-ecard-lg.is-f_vod, .sq-ecard-lg.is-f_stm { animation: sq-eglow 3.4s ease-in-out infinite alternate; }
-  @keyframes sq-eglow { to { filter: brightness(1.13); } }
+  /* The epic hero. Children are placed in % of a 900 x 880 scene. */
+  .sq-efig { position: relative; z-index: 2; height: 100%; aspect-ratio: 900 / 880; flex: 0 0 auto; }
+  .sq-efig img { position: absolute; max-width: none; }
+  .sq-efig-hero { left: 15.56%; top: 0; width: 68.89%; height: 100%; }
+  .sq-efig-fist { clip-path: ellipse(5.8% 4.3% at var(--hx) var(--hy)); }
+  .sq-efig-pet { transform: translateX(-50%); width: auto; }
+  .sq-efig-arm { width: auto; }
+  .sq-efig-ground { position: absolute; left: 14%; right: 10%; bottom: -1%; height: 11%; background: radial-gradient(ellipse, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0) 68%); }
+  .is-epic-doll .sq-doll-aura { display: none; }
+  .is-epic .sq-stage-panel { background: radial-gradient(ellipse 62% 56% at 50% 40%, rgba(14, 12, 19, 0) 0%, rgba(14, 12, 19, 0.5) 62%, rgba(14, 12, 19, 0.92) 100%), linear-gradient(180deg, rgba(14, 12, 19, 0.2) 55%, rgba(14, 12, 19, 0.9) 74%), var(--art-mist) center / cover; }
+  .is-epic .sq-item-thumb { background: radial-gradient(ellipse 60% 55% at 50% 48%, rgba(190, 165, 130, 0.42), rgba(190, 165, 130, 0) 100%); }
+  .sq-root .sq-doll-lg.is-epic-doll, .sq-root .sq-doll-md.is-epic-doll { width: auto; max-width: 100%; }
+  .sq-root[data-mode="landscape"] .sq-doll-lg.is-epic-doll { height: 520px; }
+  .sq-root[data-mode="landscape"] .sq-doll-md.is-epic-doll { height: 450px; }
+  .sq-root[data-mode="portrait"] .sq-doll.is-epic-doll { height: 420px; }
+  .sq-root[data-mode="portrait-half"] .sq-doll-lg.is-epic-doll { height: 330px; }
+  .sq-root[data-mode="portrait-half"] .sq-doll-md.is-epic-doll { height: 270px; }
+  .sq-doll-cel.is-epic-doll { width: 250px; height: 250px; animation: none; }
   .sq-title-thumb { font-size: 1.02em; line-height: 1.25; color: #f0cf86; text-align: center; }
-  .sq-root.is-epic .sq-item-thumb { width: 118px; height: 172px; }
-  .sq-root.is-epic .sq-item-thumb:has(.sq-title-thumb), .sq-root.is-epic .sq-item-thumb:has(> img) { height: 84px; }
-  @media (prefers-reduced-motion: reduce) { .sq-ecard { animation: none !important; } }
+  .sq-root.is-epic .sq-item-thumb { width: 118px; height: 150px; }
+  .sq-root.is-epic .sq-item-thumb:has(.sq-title-thumb), .sq-root.is-epic .sq-tab-decor .sq-item-thumb { height: 84px; }
+  .sq-item-thumb > img { object-fit: contain; }
 `;
 
 customElements.define("skylight-quest-card", SkylightQuestCard);
