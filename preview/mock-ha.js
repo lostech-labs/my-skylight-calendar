@@ -3,7 +3,7 @@
  * Mirrors the entities, scripts, and todo logic of packages/family_game.yaml.
  */
 
-const STORAGE_KEY = "skylight_quest_preview_v1";
+const STORAGE_KEY = "skylight_quest_preview_v3";
 
 const DEFAULT_CHORES = [
   "Make bed (5)",
@@ -25,6 +25,34 @@ const DEFAULT_REWARDS = [
   "Skip a chore (40)",
 ];
 
+const BOSSES = ["Sock Goblin", "Dust Bunny King", "Laundry Golem", "Crumb Kraken"];
+export const WEATHER_STATES = ["partlycloudy", "sunny", "rainy", "lightning-rainy", "snowy", "fog", "windy", "cloudy"];
+export const SKY_PHASES = { day: 35, dusk: -1, night: -30 }; // sun elevation
+
+// [calendar, title, start hour, length in hours]; no start hour = all day
+const EVENTS = [
+  ["liesel", "Piano lesson", 9, 1],
+  ["mom", "Team meeting", 11, 1],
+  ["henry", "Dentist", 15.5, 0.5],
+  ["alvin", "Soccer practice", 16.5, 1.5],
+  ["laurel", "Soccer practice", 16.5, 1.5],
+  ["family", "Dinner at Grandma's", 18.5, 2],
+  ["birthdays", "Grandma's birthday"],
+];
+
+function todaysEvents(calendar) {
+  const at = (h) => {
+    const d = new Date();
+    d.setHours(Math.floor(h), Math.round((h % 1) * 60), 0, 0);
+    return d.toISOString();
+  };
+  return EVENTS.filter(([c]) => c === calendar).map(([, summary, start, len]) =>
+    start === undefined
+      ? { summary, start: at(0).slice(0, 10), end: at(24).slice(0, 10) }
+      : { summary, start: at(start), end: at(start + len) }
+  );
+}
+
 function createInitialState() {
   return {
     settings: {
@@ -34,12 +62,21 @@ function createInitialState() {
       game_chore: DEFAULT_CHORES[1],
       game_reward: DEFAULT_REWARDS[0],
       family_panel: "Quest",
+      game_castle_bonus: 10,
+      game_boss: BOSSES[0],
+      game_boss_hp: 400,
+      game_boss_defeated: false,
+      game_bosses_defeated: 2,
+      game_boss_reward: "Pizza & movie night",
+      weather: WEATHER_STATES[0],
+      sky: "day",
     },
     players: {
       mom: {
         name: "Mom",
         points: 80,
         lifetime: 320,
+        week: 45,
         streak: 14,
         best_streak: 14,
         active_today: true,
@@ -57,6 +94,7 @@ function createInitialState() {
         name: "Dad",
         points: 55,
         lifetime: 210,
+        week: 30,
         streak: 6,
         best_streak: 6,
         active_today: true,
@@ -74,6 +112,7 @@ function createInitialState() {
         name: "Henry",
         points: 115,
         lifetime: 245,
+        week: 70,
         streak: 8,
         best_streak: 8,
         active_today: true,
@@ -92,6 +131,7 @@ function createInitialState() {
         name: "Liesel",
         points: 65,
         lifetime: 165,
+        week: 55,
         streak: 4,
         best_streak: 4,
         active_today: true,
@@ -110,6 +150,7 @@ function createInitialState() {
         name: "Alvin",
         points: 35,
         lifetime: 95,
+        week: 25,
         streak: 3,
         best_streak: 5,
         active_today: true,
@@ -126,6 +167,8 @@ function createInitialState() {
         name: "Laurel",
         points: 95,
         lifetime: 290,
+        week: 65,
+        castle_today: true,
         streak: 9,
         best_streak: 9,
         active_today: true,
@@ -143,6 +186,7 @@ function createInitialState() {
         name: "Peter",
         points: 25,
         lifetime: 45,
+        week: 10,
         streak: 1,
         best_streak: 2,
         active_today: false,
@@ -217,16 +261,35 @@ export class MockHassServer {
       attributes: { options: ["To-Do", "Quest", "Meals & Shopping"] },
     };
 
+    const set = this.state.settings;
+    states["input_number.game_castle_bonus"] = { state: String(set.game_castle_bonus), attributes: {} };
+    states["input_select.game_boss"] = { state: set.game_boss, attributes: { options: BOSSES } };
+    states["input_number.game_boss_hp"] = { state: String(set.game_boss_hp), attributes: {} };
+    states["input_boolean.game_boss_defeated"] = { state: set.game_boss_defeated ? "on" : "off", attributes: {} };
+    states["input_number.game_bosses_defeated"] = { state: String(set.game_bosses_defeated), attributes: {} };
+    states["input_text.game_boss_reward"] = { state: set.game_boss_reward, attributes: {} };
+    states["weather.home"] = { state: set.weather, attributes: { temperature: set.weather === "snowy" ? 29 : 54 } };
+    states["sun.sun"] = { state: set.sky === "day" ? "above_horizon" : "below_horizon", attributes: { elevation: SKY_PHASES[set.sky] } };
+    for (const cal of [...Object.keys(this.state.players), "family", "birthdays", "holidays"]) {
+      states[`calendar.${cal}`] = { state: "off", last_updated: "preview", attributes: {} };
+    }
+
     for (const [key, p] of Object.entries(this.state.players)) {
       const done = p.todos.filter((t) => t.status === "completed").length;
       const pending = p.todos.length - done;
       states[`input_number.${key}_points`] = { state: String(p.points), attributes: {} };
       states[`input_number.${key}_lifetime`] = { state: String(p.lifetime), attributes: {} };
+      states[`input_number.${key}_week`] = { state: String(p.week), attributes: {} };
+      states[`input_boolean.${key}_castle_today`] = { state: p.castle_today ? "on" : "off", attributes: {} };
       states[`input_number.${key}_streak`] = { state: String(p.streak), attributes: {} };
       states[`input_number.${key}_best_streak`] = { state: String(p.best_streak), attributes: {} };
       states[`input_number.${key}_todo_done`] = { state: String(done), attributes: {} };
       states[`input_boolean.${key}_active_today`] = { state: p.active_today ? "on" : "off", attributes: {} };
-      states[`input_text.${key}_owned`] = { state: p.owned, attributes: {} };
+      // Like the package: 42 items per helper
+      const ownedIds = p.owned.split(",").filter(Boolean);
+      ["owned", "owned_2", "owned_3", "owned_4"].forEach((f, i) => {
+        states[`input_text.${key}_${f}`] = { state: ownedIds.slice(i * 42, i * 42 + 42).join(","), attributes: {} };
+      });
       states[`input_text.${key}_equipped`] = { state: p.equipped, attributes: {} };
       states[`input_text.${key}_room`] = { state: p.room, attributes: {} };
       states[`todo.${key}`] = { state: String(pending), last_changed: `${this._rev}:${done}`, attributes: {} };
@@ -245,12 +308,54 @@ export class MockHassServer {
             },
           };
         }
+        if (msg?.type === "call_service" && msg.domain === "calendar" && msg.service === "get_events") {
+          const ids = msg.service_data?.entity_id || [];
+          return {
+            response: Object.fromEntries(ids.map((id) => [id, { events: todaysEvents(id.replace("calendar.", "")) }])),
+          };
+        }
         return {};
       },
       callService: async (domain, service, data = {}) => {
         this._handleService(domain, service, data);
       },
     };
+  }
+
+  // Mirrors script.game_award: stars, lifetime, this week, and the boss check
+  _award(p, pts) {
+    p.points = Math.max(0, p.points + pts);
+    p.lifetime = Math.max(0, p.lifetime + pts);
+    p.week = Math.max(0, p.week + pts);
+    if (pts > 0) p.active_today = true;
+    const set = this.state.settings;
+    if (!set.game_boss_defeated && this._weekTotal() >= set.game_boss_hp) {
+      set.game_boss_defeated = true;
+      set.game_bosses_defeated += 1;
+    }
+  }
+
+  _weekTotal() {
+    return Object.values(this.state.players).reduce((sum, p) => sum + p.week, 0);
+  }
+
+  // Mirrors script.game_new_week
+  newWeek() {
+    const set = this.state.settings;
+    const total = this._weekTotal();
+    if (total > 0) set.game_boss_hp = Math.max(50, Math.floor(total * 0.09) * 10);
+    for (const p of Object.values(this.state.players)) p.week = 0;
+    set.game_boss = BOSSES[(BOSSES.indexOf(set.game_boss) + 1) % BOSSES.length];
+    set.game_boss_defeated = false;
+    this._save();
+  }
+
+  // Preview toolbar: step through the weather and time of day
+  cycle(setting) {
+    const options = setting === "weather" ? WEATHER_STATES : Object.keys(SKY_PHASES);
+    const set = this.state.settings;
+    set[setting] = options[(options.indexOf(set[setting]) + 1) % options.length];
+    this._save();
   }
 
   _handleService(domain, service, data) {
@@ -271,13 +376,10 @@ export class MockHassServer {
       if (!item || item.status === data.status) return;
       item.status = data.status;
       const pts = this.state.settings.game_todo_points;
-      if (data.status === "completed") {
-        p.points += pts;
-        p.lifetime += pts;
-        p.active_today = true;
-      } else {
-        p.points = Math.max(0, p.points - pts);
-        p.lifetime = Math.max(0, p.lifetime - pts);
+      this._award(p, data.status === "completed" ? pts : -pts);
+      if (data.status === "completed" && !p.castle_today && p.todos.every((t) => t.status === "completed")) {
+        p.castle_today = true;
+        this._award(p, this.state.settings.game_castle_bonus);
       }
       this._save();
       return;
@@ -293,9 +395,7 @@ export class MockHassServer {
       const label = data.chore_label || this.state.settings.game_chore;
       const pts = this._parseCost(label);
       if (pts > 0) {
-        p.points += pts;
-        p.lifetime += pts;
-        p.active_today = true;
+        this._award(p, pts);
         this._save();
       }
     } else if (service === "game_redeem_selected") {
@@ -313,7 +413,7 @@ export class MockHassServer {
         p.points -= cost;
         owned.push(iid);
         p.owned = owned.join(",");
-        if (/^[chgp]_/.test(iid)) {
+        if (/^[chgpkwqt]_/.test(iid)) {
           this._setEquipSlot(p, iid[0], iid);
         }
         this._save();
@@ -335,13 +435,13 @@ export class MockHassServer {
   }
 
   _setEquipSlot(p, slot, iid) {
-    const map = { c: "c_vil", h: "", g: "", p: "" };
+    const map = { c: "c_vil", h: "", g: "", p: "", b: "", k: "", w: "", q: "", t: "", s: "" };
     for (const part of (p.equipped || "").split(";")) {
       const [k, v] = part.split("=");
       if (k in map && v) map[k] = v;
     }
     if (slot in map) map[slot] = iid;
     if (!map.c) map.c = "c_vil";
-    p.equipped = `c=${map.c};h=${map.h};g=${map.g};p=${map.p}`;
+    p.equipped = Object.entries(map).map(([k, v]) => `${k}=${v}`).join(";");
   }
 }

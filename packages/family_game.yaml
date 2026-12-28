@@ -7,6 +7,7 @@
 #       todo.mom ... todo.peter (one per family member)
 #       todo.quest_chores       (editable bonus chore list, e.g. "Empty dishwasher (10)")
 #       todo.quest_rewards      (editable family reward list, e.g. "Pick dinner (75)")
+#       todo.quest_recurring    (chores that come back by themselves, see section 2)
 #       todo.shopping_list      (shared family shopping list)
 #  3. Search for "# <--- UPDATE THIS ENTITY" if your todo entity IDs differ.
 #  4. Copy www/skylight-quest/ to /config/www/skylight-quest/ and add the Lovelace
@@ -35,6 +36,14 @@ input_number:
     step: 1
     mode: box
     unit_of_measurement: "★"
+  mom_week:
+    name: Mom Stars This Week
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:calendar-star
   mom_streak:
     name: Mom Streak
     min: 0
@@ -73,6 +82,14 @@ input_number:
     step: 1
     mode: box
     unit_of_measurement: "★"
+  dad_week:
+    name: Dad Stars This Week
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:calendar-star
   dad_streak:
     name: Dad Streak
     min: 0
@@ -111,6 +128,14 @@ input_number:
     step: 1
     mode: box
     unit_of_measurement: "★"
+  henry_week:
+    name: Henry Stars This Week
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:calendar-star
   henry_streak:
     name: Henry Streak
     min: 0
@@ -149,6 +174,14 @@ input_number:
     step: 1
     mode: box
     unit_of_measurement: "★"
+  liesel_week:
+    name: Liesel Stars This Week
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:calendar-star
   liesel_streak:
     name: Liesel Streak
     min: 0
@@ -187,6 +220,14 @@ input_number:
     step: 1
     mode: box
     unit_of_measurement: "★"
+  alvin_week:
+    name: Alvin Stars This Week
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:calendar-star
   alvin_streak:
     name: Alvin Streak
     min: 0
@@ -225,6 +266,14 @@ input_number:
     step: 1
     mode: box
     unit_of_measurement: "★"
+  laurel_week:
+    name: Laurel Stars This Week
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:calendar-star
   laurel_streak:
     name: Laurel Streak
     min: 0
@@ -263,6 +312,14 @@ input_number:
     step: 1
     mode: box
     unit_of_measurement: "★"
+  peter_week:
+    name: Peter Stars This Week
+    min: 0
+    max: 100000
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:calendar-star
   peter_streak:
     name: Peter Streak
     min: 0
@@ -286,12 +343,13 @@ input_number:
     mode: box
 
   # --- Shared Game Settings ---
+  # No `initial:` here, so changes survive restarts. The "Quest: First-Run
+  # Settings" automation fills in the starting values once (5 ★, 7 days, ...).
   game_todo_points:
     name: Points Per To-Do Item
     min: 1
     max: 100
     step: 1
-    initial: 5
     mode: box
     unit_of_measurement: "★"
     icon: mdi:check-circle-outline
@@ -309,10 +367,32 @@ input_number:
     min: 1
     max: 30
     step: 1
-    initial: 7
     mode: box
     unit_of_measurement: "days"
     icon: mdi:home-heart
+  game_castle_bonus:
+    name: Castle Treasure (All Tasks Done)
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:treasure-chest
+  game_boss_hp:
+    name: Weekly Boss Health
+    min: 50
+    max: 50000
+    step: 10
+    mode: box
+    unit_of_measurement: "★"
+    icon: mdi:heart-broken
+  game_bosses_defeated:
+    name: Bosses Defeated
+    min: 0
+    max: 10000
+    step: 1
+    mode: box
+    icon: mdi:trophy
 
 input_boolean:
   mom_active_today:
@@ -336,6 +416,40 @@ input_boolean:
   peter_active_today:
     name: Peter Active Today
     icon: mdi:check-decagram
+
+  # On once a person has finished every task today (their "castle moment")
+  mom_castle_today:
+    name: Mom Reached the Castle Today
+    icon: mdi:castle
+  dad_castle_today:
+    name: Dad Reached the Castle Today
+    icon: mdi:castle
+  henry_castle_today:
+    name: Henry Reached the Castle Today
+    icon: mdi:castle
+  liesel_castle_today:
+    name: Liesel Reached the Castle Today
+    icon: mdi:castle
+  alvin_castle_today:
+    name: Alvin Reached the Castle Today
+    icon: mdi:castle
+  laurel_castle_today:
+    name: Laurel Reached the Castle Today
+    icon: mdi:castle
+  peter_castle_today:
+    name: Peter Reached the Castle Today
+    icon: mdi:castle
+
+  game_boss_defeated:
+    name: This Week's Boss Defeated
+    icon: mdi:sword-cross
+  # On = vacation: no new chores, and streaks and the boss week are frozen
+  game_paused:
+    name: Pause Quests (Vacation)
+    icon: mdi:beach
+  game_settings_seeded:
+    name: Quest Settings Initialised
+    icon: mdi:check
 
 input_text:
   # Owned cosmetic & decor IDs (comma-separated, e.g. "c_knt,h_wiz,d_rug")
@@ -361,7 +475,73 @@ input_text:
     name: Peter Owned Items
     max: 255
 
-  # Equipped outfit slots ("c=c_vil;h=;g=;p=")
+  # More room for owned items: a helper holds 42, and the shop has over 130
+  mom_owned_2:
+    name: Mom Owned Items 2
+    max: 255
+  mom_owned_3:
+    name: Mom Owned Items 3
+    max: 255
+  mom_owned_4:
+    name: Mom Owned Items 4
+    max: 255
+  dad_owned_2:
+    name: Dad Owned Items 2
+    max: 255
+  dad_owned_3:
+    name: Dad Owned Items 3
+    max: 255
+  dad_owned_4:
+    name: Dad Owned Items 4
+    max: 255
+  henry_owned_2:
+    name: Henry Owned Items 2
+    max: 255
+  henry_owned_3:
+    name: Henry Owned Items 3
+    max: 255
+  henry_owned_4:
+    name: Henry Owned Items 4
+    max: 255
+  liesel_owned_2:
+    name: Liesel Owned Items 2
+    max: 255
+  liesel_owned_3:
+    name: Liesel Owned Items 3
+    max: 255
+  liesel_owned_4:
+    name: Liesel Owned Items 4
+    max: 255
+  alvin_owned_2:
+    name: Alvin Owned Items 2
+    max: 255
+  alvin_owned_3:
+    name: Alvin Owned Items 3
+    max: 255
+  alvin_owned_4:
+    name: Alvin Owned Items 4
+    max: 255
+  laurel_owned_2:
+    name: Laurel Owned Items 2
+    max: 255
+  laurel_owned_3:
+    name: Laurel Owned Items 3
+    max: 255
+  laurel_owned_4:
+    name: Laurel Owned Items 4
+    max: 255
+  peter_owned_2:
+    name: Peter Owned Items 2
+    max: 255
+  peter_owned_3:
+    name: Peter Owned Items 3
+    max: 255
+  peter_owned_4:
+    name: Peter Owned Items 4
+    max: 255
+
+  # Equipped slots ("c=c_vil;h=;g=;p=;b=;k=;f=;t=;s="). b = hero: g girl, b boy, empty = card default.
+  # k, f, t = epic champion, frame and title. s=e turns the epic style on
   mom_equipped:
     name: Mom Equipped Outfit
     max: 255
@@ -407,6 +587,22 @@ input_text:
     name: Peter Cottage Layout
     max: 255
 
+  # Shared settings and bookkeeping
+  game_boss_reward:
+    name: Boss Reward (e.g. Pizza night)
+    max: 100
+    icon: mdi:gift-open
+  game_celebration_light:
+    name: Celebration Light (e.g. light.kitchen, blank = off)
+    max: 255
+    icon: mdi:lightbulb-on
+  game_last_deal:
+    name: Last Day Chores Were Dealt
+    max: 10
+  game_week_start:
+    name: Current Boss Week (Monday)
+    max: 10
+
 input_select:
   game_player:
     name: Active Quest Player
@@ -420,6 +616,15 @@ input_select:
       - Peter
     initial: Mom
     icon: mdi:account-star
+
+  game_boss:
+    name: Weekly Boss
+    options:
+      - Sock Goblin
+      - Dust Bunny King
+      - Laundry Golem
+      - Crumb Kraken
+    icon: mdi:emoticon-devil
 
   game_chore:
     name: Bonus Chore
@@ -463,6 +668,7 @@ script:
           cur_life: "{{ states('input_number.' ~ p_key ~ '_lifetime') | int(0) }}"
           new_pts: "{{ [0, [100000, cur_pts + pts] | min] | max }}"
           new_life: "{{ [0, [1000000, cur_life + pts] | min] | max }}"
+          new_week: "{{ [0, [100000, states('input_number.' ~ p_key ~ '_week') | int(0) + pts] | min] | max }}"
       - action: input_number.set_value
         target:
           entity_id: "input_number.{{ p_key }}_points"
@@ -473,6 +679,11 @@ script:
           entity_id: "input_number.{{ p_key }}_lifetime"
         data:
           value: "{{ new_life }}"
+      - action: input_number.set_value
+        target:
+          entity_id: "input_number.{{ p_key }}_week"
+        data:
+          value: "{{ new_week }}"
       - if:
           - condition: template
             value_template: "{{ pts > 0 }}"
@@ -489,6 +700,7 @@ script:
             {% else %}
               {{ p_key | title }} lost {{ pts | abs }} ★ ({{ why }})
             {% endif %}
+      - action: script.game_check_boss
 
   game_award_selected:
     alias: "Quest: Award Selected Chore"
@@ -582,10 +794,17 @@ script:
           iname: "{{ item_name | default(iid, true) | string | trim }}"
           price: "{{ cost | int(0) }}"
           cur_pts: "{{ states('input_number.' ~ p_key ~ '_points') | int(0) }}"
-          raw_owned: "{{ states('input_text.' ~ p_key ~ '_owned') | string }}"
-          owned_list: "{{ raw_owned.split(',') | map('trim') | reject('equalto', '') | list }}"
+          owned_list: "{{ (states('input_text.' ~ p_key ~ '_owned') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_2') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_3') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_4')).split(',') | map('trim') | reject('in', ['', 'unknown', 'unavailable']) | list }}"
+          # First helper with room for one more item; empty when all are full
+          field: >-
+            {% set ns = namespace(f='') %}
+            {% for f in ['_owned', '_owned_2', '_owned_3', '_owned_4'] if ns.f == '' %}
+              {% set cur = states('input_text.' ~ p_key ~ f) %}
+              {% if cur != 'unavailable' and (cur ~ ',' ~ iid) | length <= 255 %}{% set ns.f = f %}{% endif %}
+            {% endfor %}
+            {{ ns.f }}
       - condition: template
-        value_template: "{{ p_key in valid_players and iid != '' and price >= 0 and iid != 'c_vil' and iid not in owned_list }}"
+        value_template: "{{ p_key in valid_players and iid != '' and price >= 0 and iid not in ['c_vil', 'k_trv'] and iid not in owned_list and field != '' }}"
       - choose:
           - conditions:
               - condition: template
@@ -597,15 +816,15 @@ script:
                 data:
                   value: "{{ cur_pts - price }}"
               - variables:
-                  updated_owned: "{{ (owned_list + [iid]) | unique | join(',') }}"
+                  cur_owned: "{{ states('input_text.' ~ p_key ~ field) | string }}"
               - action: input_text.set_value
                 target:
-                  entity_id: "input_text.{{ p_key }}_owned"
+                  entity_id: "input_text.{{ p_key }}{{ field }}"
                 data:
-                  value: "{{ updated_owned[:255] }}"
+                  value: "{{ iid if cur_owned in ['', 'unknown'] else cur_owned ~ ',' ~ iid }}"
               - if:
                   - condition: template
-                    value_template: "{{ iid[:2] in ['c_', 'h_', 'g_', 'p_'] }}"
+                    value_template: "{{ iid[:2] in ['c_', 'h_', 'g_', 'p_', 'k_', 'w_', 'q_', 't_'] }}"
                 then:
                   - action: script.game_equip_item
                     data:
@@ -631,7 +850,7 @@ script:
         description: Player name
         required: true
       slot:
-        description: Slot key (c, h, g, or p)
+        description: Slot key (c, h, g, p; k, w, q, t for the epic hero; b for the hero, s for the style)
         required: true
       item_id:
         description: Item ID to equip or empty string to clear slot
@@ -642,37 +861,22 @@ script:
           p_key: "{{ player | string | trim | lower }}"
           s_key: "{{ slot | string | trim | lower }}"
           iid: "{{ item_id | string | trim }}"
-          raw_owned: "{{ states('input_text.' ~ p_key ~ '_owned') | string }}"
-          owned_list: "{{ ['c_vil'] + (raw_owned.split(',') | map('trim') | reject('equalto', '') | list) }}"
+          owned_list: "{{ (states('input_text.' ~ p_key ~ '_owned') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_2') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_3') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_4')).split(',') | map('trim') | reject('in', ['', 'unknown', 'unavailable']) | list }}"
           raw_eq: "{{ states('input_text.' ~ p_key ~ '_equipped') | string }}"
       - condition: template
-        value_template: "{{ p_key in valid_players and s_key in ['c', 'h', 'g', 'p'] and (iid == '' or iid in owned_list) }}"
+        value_template: "{{ p_key in valid_players and ((s_key in ['c', 'h', 'g', 'p', 'k', 'w', 'q', 't'] and (iid in ['', 'c_vil', 'k_trv'] or iid in owned_list)) or (s_key == 'b' and iid in ['b', 'g']) or (s_key == 's' and iid in ['', 'e'])) }}"
       - variables:
-          c_val: >-
-            {% set ns = namespace(v='c_vil') %}
-            {% for part in raw_eq.split(';') %}
-              {% if part.startswith('c=') %}{% set ns.v = part[2:] %}{% endif %}
+          # Rebuild "c=..;h=..;.." with the one slot changed
+          new_eq: >-
+            {% set ns = namespace(cur={}, out=[]) %}
+            {% for part in raw_eq.split(';') if '=' in part %}
+              {% set ns.cur = dict(ns.cur, **{part.split('=')[0]: part.split('=')[1]}) %}
             {% endfor %}
-            {{ iid if s_key == 'c' else (ns.v if ns.v else 'c_vil') }}
-          h_val: >-
-            {% set ns = namespace(v='') %}
-            {% for part in raw_eq.split(';') %}
-              {% if part.startswith('h=') %}{% set ns.v = part[2:] %}{% endif %}
+            {% for k in ['c', 'h', 'g', 'p', 'b', 'k', 'w', 'q', 't', 's'] %}
+              {% set v = iid if k == s_key else ns.cur.get(k, '') %}
+              {% set ns.out = ns.out + [k ~ '=' ~ (v or ('c_vil' if k == 'c' else ''))] %}
             {% endfor %}
-            {{ iid if s_key == 'h' else ns.v }}
-          g_val: >-
-            {% set ns = namespace(v='') %}
-            {% for part in raw_eq.split(';') %}
-              {% if part.startswith('g=') %}{% set ns.v = part[2:] %}{% endif %}
-            {% endfor %}
-            {{ iid if s_key == 'g' else ns.v }}
-          p_val: >-
-            {% set ns = namespace(v='') %}
-            {% for part in raw_eq.split(';') %}
-              {% if part.startswith('p=') %}{% set ns.v = part[2:] %}{% endif %}
-            {% endfor %}
-            {{ iid if s_key == 'p' else ns.v }}
-          new_eq: "c={{ c_val }};h={{ h_val }};g={{ g_val }};p={{ p_val }}"
+            {{ ns.out | join(';') }}
       - action: input_text.set_value
         target:
           entity_id: "input_text.{{ p_key }}_equipped"
@@ -719,11 +923,17 @@ script:
           cur_life: "{{ states('input_number.' ~ p_key ~ '_lifetime') | int(0) }}"
           new_pts: "{{ [0, [100000, cur_pts + amt] | min] | max }}"
           new_life: "{{ cur_life + amt if amt > 0 else cur_life }}"
+          new_week: "{{ [0, [100000, states('input_number.' ~ p_key ~ '_week') | int(0) + amt] | min] | max }}"
       - action: input_number.set_value
         target:
           entity_id: "input_number.{{ p_key }}_points"
         data:
           value: "{{ new_pts }}"
+      - action: input_number.set_value
+        target:
+          entity_id: "input_number.{{ p_key }}_week"
+        data:
+          value: "{{ new_week }}"
       - if:
           - condition: template
             value_template: "{{ amt > 0 }}"
@@ -742,49 +952,410 @@ script:
           entity_id: input_number.game_adjust_amount
         data:
           value: 0
+      - action: script.game_check_boss
 
+  # --- New day: clear finished tasks, then deal today's recurring chores ---
   game_new_day_clear_completed:
-    alias: "Quest: Start New Day (Clear Completed Tasks)"
+    alias: "Quest: Start New Day"
     mode: single
     sequence:
-      - repeat:
-          for_each:
-            - key: mom
-              todo: todo.mom # <--- UPDATE THIS ENTITY
-            - key: dad
-              todo: todo.dad # <--- UPDATE THIS ENTITY
-            - key: henry
-              todo: todo.henry # <--- UPDATE THIS ENTITY
-            - key: liesel
-              todo: todo.liesel # <--- UPDATE THIS ENTITY
-            - key: alvin
-              todo: todo.alvin # <--- UPDATE THIS ENTITY
-            - key: laurel
-              todo: todo.laurel # <--- UPDATE THIS ENTITY
-            - key: peter
-              todo: todo.peter # <--- UPDATE THIS ENTITY
-          sequence:
-            - action: todo.remove_completed_items
-              continue_on_error: true
-              target:
-                entity_id: "{{ repeat.item.todo }}"
-            - action: input_number.set_value
-              target:
-                entity_id: "input_number.{{ repeat.item.key }}_todo_done"
-              data:
-                value: 0
+      - action: todo.remove_completed_items
+        continue_on_error: true
+        target:
+          entity_id:
+            - todo.mom # <--- UPDATE THIS ENTITY
+            - todo.dad # <--- UPDATE THIS ENTITY
+            - todo.henry # <--- UPDATE THIS ENTITY
+            - todo.liesel # <--- UPDATE THIS ENTITY
+            - todo.alvin # <--- UPDATE THIS ENTITY
+            - todo.laurel # <--- UPDATE THIS ENTITY
+            - todo.peter # <--- UPDATE THIS ENTITY
+      - action: input_number.set_value
+        target:
+          entity_id:
+            - input_number.mom_todo_done
+            - input_number.dad_todo_done
+            - input_number.henry_todo_done
+            - input_number.liesel_todo_done
+            - input_number.alvin_todo_done
+            - input_number.laurel_todo_done
+            - input_number.peter_todo_done
+        data:
+          value: 0
       - action: logbook.log
         data:
           name: Family Quest
           message: "Cleared completed daily tasks for a fresh quest day"
+      # Only once per date, so pressing the button twice can't hand out a chore twice
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.game_last_deal') != now().date().isoformat() }}"
+        then:
+          - action: script.game_deal_chores
+
+  # Reads todo.quest_recurring and adds today's chores to each person's list.
+  #   Chore | who | when
+  #     Make bed | Everyone | daily
+  #     Empty dishwasher | Henry > Liesel > Alvin | weekdays     (">" = take turns)
+  #     Water plants | Mom, Laurel | Mon Thu                     ("," = each of them)
+  # who defaults to Everyone, when to daily. Ticking a line switches it off.
+  # Turns are worked out from the date, so nothing has to be stored.
+  game_deal_chores:
+    alias: "Quest: Deal Today's Recurring Chores"
+    mode: queued
+    sequence:
+      - variables:
+          player_lists:
+            mom: todo.mom # <--- UPDATE THIS ENTITY
+            dad: todo.dad # <--- UPDATE THIS ENTITY
+            henry: todo.henry # <--- UPDATE THIS ENTITY
+            liesel: todo.liesel # <--- UPDATE THIS ENTITY
+            alvin: todo.alvin # <--- UPDATE THIS ENTITY
+            laurel: todo.laurel # <--- UPDATE THIS ENTITY
+            peter: todo.peter # <--- UPDATE THIS ENTITY
+      - action: todo.get_items
+        continue_on_error: true
+        target:
+          entity_id: todo.quest_recurring # <--- UPDATE THIS ENTITY
+        data:
+          status: needs_action
+        response_variable: recurring_res
+      - action: todo.get_items
+        continue_on_error: true
+        target:
+          entity_id: "{{ player_lists.values() | select('has_value') | list }}"
+        data:
+          status:
+            - needs_action
+            - completed
+        response_variable: current_res
+      - variables:
+          deal: >
+            {% set week_days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] %}
+            {% set today = now() %}
+            {% set week_no = (today.toordinal() - 1) // 7 %}
+            {% set rows = (recurring_res | default({}, true)).values() | map(attribute='items') | first | default([], true) %}
+            {% set current = current_res | default({}, true) %}
+            {% set ns = namespace(add=[], problems=[]) %}
+            {% for row in rows %}
+              {% set parts = row['summary'].split('|') | map('trim') | list %}
+              {% set chore = parts[0] %}
+              {% set who = (parts[1] if parts | length > 1 and parts[1] else 'everyone') | lower %}
+              {% set when = (parts[2] if parts | length > 2 and parts[2] else 'daily') | lower %}
+              {% set d = namespace(due=[], bad=false) %}
+              {% for word in when | regex_findall('[^\\s,/&+]+') if word != 'and' %}
+                {% if word in ['daily', 'everyday', 'every', 'day'] %}
+                  {% set d.due = d.due + [0, 1, 2, 3, 4, 5, 6] %}
+                {% elif word in ['weekday', 'weekdays'] %}
+                  {% set d.due = d.due + [0, 1, 2, 3, 4] %}
+                {% elif word in ['weekend', 'weekends'] %}
+                  {% set d.due = d.due + [5, 6] %}
+                {% else %}
+                  {% set m = namespace(hit=-1) %}
+                  {% for name in week_days if word | length >= 3 and name.startswith(word.rstrip('s')) %}
+                    {% set m.hit = week_days.index(name) %}
+                  {% endfor %}
+                  {% if m.hit >= 0 %}{% set d.due = d.due + [m.hit] %}{% else %}{% set d.bad = true %}{% endif %}
+                {% endif %}
+              {% endfor %}
+              {% set due = d.due | unique | sort %}
+              {% if who in ['everyone', 'everybody', 'all'] %}
+                {% set names = player_lists.keys() | list %}
+              {% else %}
+                {% set names = who.replace('>', ',').split(',') | map('trim') | reject('equalto', '') | list %}
+              {% endif %}
+              {% set known = names | select('in', player_lists.keys() | list) | list %}
+              {% if chore == '' or d.bad or due | length == 0 or names | length == 0 or known | length != names | length %}
+                {% set ns.problems = ns.problems + [row['summary']] %}
+              {% elif today.weekday() in due %}
+                {% set turn = week_no * (due | length) + due.index(today.weekday()) %}
+                {% set picked = [known[turn % (known | length)]] if '>' in who else known %}
+                {% for p in picked %}
+                  {% set have = (current.get(player_lists[p]) or {}).get('items', []) | map(attribute='summary') | map('lower') | list %}
+                  {% if chore | lower not in have %}
+                    {% set ns.add = ns.add + [{'todo': player_lists[p], 'item': chore}] %}
+                  {% endif %}
+                {% endfor %}
+              {% endif %}
+            {% endfor %}
+            {{ {'add': ns.add, 'problems': ns.problems} }}
+      - repeat:
+          for_each: "{{ deal.add }}"
+          sequence:
+            - action: todo.add_item
+              continue_on_error: true
+              target:
+                entity_id: "{{ repeat.item.todo }}"
+              data:
+                item: "{{ repeat.item.item }}"
+      # A typo should be visible, not a chore that silently never appears
+      - if:
+          - condition: template
+            value_template: "{{ deal.problems | length > 0 }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: quest_recurring_problems
+              title: "Family Quest: recurring chores to check"
+              message: >
+                These lines in Quest Recurring could not be read:
+
+                {% for line in deal.problems %}
+
+                - `{{ line }}`
+
+                {% endfor %}
+
+
+                Use `Chore | who | when`, for example `Empty dishwasher | Henry > Liesel | weekdays`.
+        else:
+          - action: persistent_notification.dismiss
+            data:
+              notification_id: quest_recurring_problems
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.game_last_deal
+        data:
+          value: "{{ now().date().isoformat() }}"
+
+  # --- Castle moment: the first time today that someone finishes every task ---
+  game_castle_reached:
+    alias: "Quest: Castle Reached"
+    mode: queued
+    fields:
+      player:
+        description: Player name
+        required: true
+    sequence:
+      - variables:
+          valid_players: ["mom", "dad", "henry", "liesel", "alvin", "laurel", "peter"]
+          p_key: "{{ player | string | trim | lower }}"
+      - condition: template
+        value_template: "{{ p_key in valid_players and is_state('input_boolean.' ~ p_key ~ '_castle_today', 'off') }}"
+      - action: input_boolean.turn_on
+        target:
+          entity_id: "input_boolean.{{ p_key }}_castle_today"
+      # game_award ignores 0, so a bonus of 0 just switches the treasure off
+      - action: script.game_award
+        data:
+          player: "{{ p_key }}"
+          points: "{{ states('input_number.game_castle_bonus') | int(0) }}"
+          reason: "Castle treasure"
+      - action: script.turn_on
+        target:
+          entity_id: script.game_celebrate_light
+        data:
+          variables:
+            player: "{{ p_key }}"
+
+  # Flashes the chosen light in the person's colour, then puts it back as it was
+  game_celebrate_light:
+    alias: "Quest: Celebration Light"
+    mode: queued
+    fields:
+      player:
+        description: Player name, or "family" for gold
+        required: false
+    sequence:
+      - variables:
+          target_light: "{{ states('input_text.game_celebration_light') | trim }}"
+          # Same colours as themes/skylight.yaml
+          colors:
+            mom: [251, 128, 114]
+            dad: [128, 177, 211]
+            henry: [253, 191, 111]
+            liesel: [202, 178, 214]
+            alvin: [141, 211, 199]
+            laurel: [252, 205, 229]
+            peter: [229, 201, 75]
+            family: [245, 183, 0]
+          rgb: "{{ colors.get(player | default('family', true) | string | lower, colors.family) }}"
+      - condition: template
+        value_template: "{{ target_light.startswith('light.') and has_value(target_light) }}"
+      - action: scene.create
+        data:
+          scene_id: quest_before_celebration
+          snapshot_entities:
+            - "{{ target_light }}"
+      - repeat:
+          count: 3
+          sequence:
+            - action: light.turn_on
+              continue_on_error: true
+              target:
+                entity_id: "{{ target_light }}"
+              data:
+                rgb_color: "{{ rgb }}"
+                brightness_pct: 100
+            - delay:
+                milliseconds: 700
+            - action: light.turn_on
+              continue_on_error: true
+              target:
+                entity_id: "{{ target_light }}"
+              data:
+                brightness_pct: 25
+            - delay:
+                milliseconds: 500
+      - action: scene.turn_on
+        target:
+          entity_id: scene.quest_before_celebration
+
+  # --- Weekly boss: everyone's stars this week are the damage ---
+  game_check_boss:
+    alias: "Quest: Check Weekly Boss"
+    mode: queued
+    max: 50
+    sequence:
+      - variables:
+          damage: >
+            {{ ["mom", "dad", "henry", "liesel", "alvin", "laurel", "peter"]
+               | map('regex_replace', '^(.*)$', 'input_number.\\1_week')
+               | map('states') | map('int', 0) | sum }}
+      - condition: template
+        value_template: >
+          {{ is_state('input_boolean.game_boss_defeated', 'off')
+             and is_state('input_boolean.game_settings_seeded', 'on')
+             and damage >= states('input_number.game_boss_hp') | int(400) }}
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.game_boss_defeated
+      - action: input_number.increment
+        target:
+          entity_id: input_number.game_bosses_defeated
+      - action: logbook.log
+        data:
+          name: Family Quest
+          message: "The family defeated the {{ states('input_select.game_boss') }}! Reward: {{ states('input_text.game_boss_reward') if has_value('input_text.game_boss_reward') else 'not chosen yet' }}"
+      - action: script.turn_on
+        target:
+          entity_id: script.game_celebrate_light
+        data:
+          variables:
+            player: family
+
+  # Monday: a new boss with 90% of the stars the family earned last week as its
+  # health, so an equally good week always wins and a slow one isn't punished.
+  game_new_week:
+    alias: "Quest: Start New Boss Week"
+    mode: single
+    sequence:
+      - variables:
+          monday: "{{ (now().date() - timedelta(days=now().weekday())).isoformat() }}"
+          first_run: "{{ states('input_text.game_week_start') | length != 10 }}"
+          damage: >
+            {{ ["mom", "dad", "henry", "liesel", "alvin", "laurel", "peter"]
+               | map('regex_replace', '^(.*)$', 'input_number.\\1_week')
+               | map('states') | map('int', 0) | sum }}
+      - condition: template
+        value_template: "{{ states('input_text.game_week_start') != monday }}"
+      - if:
+          - condition: template
+            value_template: "{{ not first_run }}"
+        then:
+          - if:
+              - condition: template
+                value_template: "{{ damage > 0 }}"
+            then:
+              - action: input_number.set_value
+                target:
+                  entity_id: input_number.game_boss_hp
+                data:
+                  value: "{{ [50, [50000, (damage * 0.09) | round(0, 'floor') * 10] | min] | max | int }}"
+          - action: input_number.set_value
+            target:
+              entity_id:
+                - input_number.mom_week
+                - input_number.dad_week
+                - input_number.henry_week
+                - input_number.liesel_week
+                - input_number.alvin_week
+                - input_number.laurel_week
+                - input_number.peter_week
+            data:
+              value: 0
+          - action: input_select.select_next
+            target:
+              entity_id: input_select.game_boss
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.game_boss_defeated
+          - action: logbook.log
+            data:
+              name: Family Quest
+              message: "A new challenger appears: the {{ states('input_select.game_boss') }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.game_week_start
+        data:
+          value: "{{ monday }}"
 
 # ------------------------------------------------------------------------------
 # 3. AUTOMATIONS
 # ------------------------------------------------------------------------------
 automation:
+  # Starting values, set once. Only touches settings still at their lowest value,
+  # so an existing setup keeps what it had.
+  - id: quest_first_run_settings
+    alias: "Quest: First-Run Settings"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.game_settings_seeded
+        state: "off"
+    actions:
+      - repeat:
+          for_each:
+            - { entity: input_number.game_todo_points, lowest: 1, value: 5 }
+            - { entity: input_number.game_home_unlock_streak, lowest: 1, value: 7 }
+            - { entity: input_number.game_castle_bonus, lowest: 0, value: 10 }
+            - { entity: input_number.game_boss_hp, lowest: 50, value: 400 }
+          sequence:
+            - if:
+                - condition: template
+                  value_template: "{{ states(repeat.item.entity) | int(repeat.item.lowest) == repeat.item.lowest }}"
+              then:
+                - action: input_number.set_value
+                  target:
+                    entity_id: "{{ repeat.item.entity }}"
+                  data:
+                    value: "{{ repeat.item.value }}"
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.game_settings_seeded
+
+  # 04:00 every morning, or at the next start if Home Assistant was off then.
+  # With no recurring chores set up, your to-do lists are left alone.
+  - id: quest_new_day
+    alias: "Quest: New Day"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "04:00:00"
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.game_paused
+        state: "off"
+      - condition: time
+        after: "03:59:59"
+    actions:
+      - action: script.game_new_week
+      # todo.quest_recurring: <--- UPDATE THIS ENTITY
+      - condition: template
+        value_template: >
+          {{ states('todo.quest_recurring') | int(0) > 0
+             and states('input_text.game_last_deal') != now().date().isoformat() }}
+      - action: script.game_new_day_clear_completed
+
   - id: quest_todo_points
     alias: "Quest: To-Do Points"
     mode: queued
+    max: 50
     triggers:
       - trigger: state
         id: todo_change
@@ -848,7 +1419,11 @@ automation:
                           target:
                             entity_id: "input_number.{{ repeat.item.key }}_todo_done"
                           data:
-                            value: "{{ res[repeat.item.todo]['items'] | length }}"
+                            # Only ever lower the count: a tick made during the delay above
+                            # still has to be scored by its own (queued) run
+                            value: >
+                              {{ [res[repeat.item.todo]['items'] | length,
+                                  states('input_number.' ~ repeat.item.key ~ '_todo_done') | int(0)] | min }}
 
           - conditions:
               - condition: trigger
@@ -897,6 +1472,13 @@ automation:
                       player: "{{ p_key }}"
                       points: "{{ diff * per_todo }}"
                       reason: "Daily task"
+              - if:
+                  - condition: template
+                    value_template: "{{ diff > 0 and is_state(trigger.entity_id, '0') }}"
+                then:
+                  - action: script.game_castle_reached
+                    data:
+                      player: "{{ p_key }}"
 
   - id: quest_nightly_streaks
     alias: "Quest: Nightly Streaks"
@@ -905,6 +1487,16 @@ automation:
       - trigger: time
         at: "23:59:00"
     actions:
+      - variables:
+          paused: "{{ is_state('input_boolean.game_paused', 'on') }}"
+          player_lists:
+            mom: todo.mom # <--- UPDATE THIS ENTITY
+            dad: todo.dad # <--- UPDATE THIS ENTITY
+            henry: todo.henry # <--- UPDATE THIS ENTITY
+            liesel: todo.liesel # <--- UPDATE THIS ENTITY
+            alvin: todo.alvin # <--- UPDATE THIS ENTITY
+            laurel: todo.laurel # <--- UPDATE THIS ENTITY
+            peter: todo.peter # <--- UPDATE THIS ENTITY
       - repeat:
           for_each:
             - mom
@@ -920,7 +1512,9 @@ automation:
                 active: "{{ is_state('input_boolean.' ~ p_key ~ '_active_today', 'on') }}"
                 cur_streak: "{{ states('input_number.' ~ p_key ~ '_streak') | int(0) }}"
                 best_streak: "{{ states('input_number.' ~ p_key ~ '_best_streak') | int(0) }}"
-                next_streak: "{{ cur_streak + 1 if active else 0 }}"
+                # Nothing on the list all day (e.g. not their turn) keeps the streak as it is
+                rest_day: "{{ is_state(player_lists[p_key], '0') and states('input_number.' ~ p_key ~ '_todo_done') | int(0) == 0 }}"
+                next_streak: "{{ cur_streak + 1 if active else (cur_streak if rest_day or paused else 0) }}"
                 next_best: "{{ [best_streak, next_streak] | max }}"
             - action: input_number.set_value
               target:
@@ -934,7 +1528,9 @@ automation:
                 value: "{{ next_best }}"
             - action: input_boolean.turn_off
               target:
-                entity_id: "input_boolean.{{ p_key }}_active_today"
+                entity_id:
+                  - "input_boolean.{{ p_key }}_active_today"
+                  - "input_boolean.{{ p_key }}_castle_today"
 
   - id: quest_sync_chore_reward_lists
     alias: "Quest: Sync Chore and Reward Lists"

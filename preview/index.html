@@ -271,6 +271,9 @@
         <button class="pv-mode-btn" data-mode="portrait-half">Portrait Half-Screen (1080×1920)</button>
       </div>
       <div class="pv-bar-right">
+        <button class="pv-mode-btn" data-cycle="weather">🌦️ Weather</button>
+        <button class="pv-mode-btn" data-cycle="sky">🌙 Time of Day</button>
+        <button class="pv-mode-btn" id="pv-week">⚔️ New Boss Week</button>
         <button class="pv-mode-btn" id="pv-reset">Reset Demo Data</button>
       </div>
     </div>
@@ -479,6 +482,10 @@
         mount();
       });
     });
+    document.querySelectorAll("[data-cycle]").forEach((btn) => {
+      btn.addEventListener("click", () => server.cycle(btn.dataset.cycle));
+    });
+    document.getElementById("pv-week").addEventListener("click", () => server.newWeek());
     document.getElementById("pv-reset").addEventListener("click", () => {
       server.reset();
       mount();

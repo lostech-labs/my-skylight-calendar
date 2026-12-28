@@ -186,7 +186,7 @@ From top to bottom it shows:
 3. **Calendar:** fills all the remaining height. Week is one tall row of 7 days, Biweek two rows, Month five or six. Today and Tomorrow use full-width columns.
 4. **Bottom Panel (Half-Screen):** 3 tabs (`To-Do Lists | Family Quest | Meals & Shopping`).
    * **To-Do Lists:** one checklist per person with live `★` points in each colored name strip (4 on page 1, 3 on page 2).
-   * **Family Quest:** half-screen game mode with the illustrated quest map, today's task progress, hero studio, full game shop, and streak-unlocked cottage decorator — plus a `⛶ Full` button to switch to the full-screen `family-quest-portrait` view.
+   * **Family Quest:** half-screen game mode with the illustrated quest map, today's task progress, hero studio, full game shop, and streak-unlocked cottage decorator — plus a `Full` button to switch to the full-screen `family-quest-portrait` view.
    * **Meals & Shopping:** weekly dinners from `calendar.meals` beside `todo.shopping_list`.
 
 ### Setup
@@ -226,22 +226,54 @@ Under **Settings → Devices & Services → Add Integration → Local To-do**:
    * `Make bed (5)`, `Empty dishwasher (10)`, `Feed the dog (5)`, `Take out trash (10)`, `Homework done (10)`, `Tidy room (10)`, `Help with dinner (15)`, `Laundry folded (10)`
 3. Create `Quest Rewards` (`todo.quest_rewards`) and seed starter family rewards with costs in brackets, e.g.:
    * `30 min screen time (50)`, `Pick dinner (75)`, `Stay up 30 min late (100)`, `Movie night pick (60)`, `Treat from the store (80)`, `Skip a chore (40)`
-4. Create `Shopping List` (`todo.shopping_list`) and a Local Calendar named `Meals` (`calendar.meals`) for weekly dinners.
+4. Create `Quest Recurring` (`todo.quest_recurring`) for chores that come back by themselves. See [Recurring Chores](#3-recurring-chores).
+5. Create `Shopping List` (`todo.shopping_list`) and a Local Calendar named `Meals` (`calendar.meals`) for weekly dinners.
 
-### 3. How Scoring, Customization & the Cozy Cottage Work
+### 3. Recurring Chores
+Each line in `Quest Recurring` is one chore, written as `Chore | who | when`:
+
+| Line | What happens |
+|---|---|
+| `Make bed` | Everyone, every day |
+| `Water plants \| Mom, Laurel \| Mon Thu` | Both of them, on Mondays and Thursdays |
+| `Empty dishwasher \| Henry > Liesel > Alvin \| weekdays` | They take turns, one person each weekday |
+
+* **who:** `Everyone`, one name, names with `,` (each of them) or names with `>` (take turns).
+* **when:** `daily`, `weekdays`, `weekends` or day names.
+* At **04:00** every morning, completed tasks are cleared from the 7 personal lists and that day's chores are added. A chore that is still open is not added twice. If Home Assistant was off at 04:00, this happens at the next start.
+* **This removes completed tasks from the personal lists for good.** If `todo.mom` etc. are Google Tasks or Todoist lists whose history you want to keep, don't use this feature. While `Quest Recurring` is empty, nothing is cleared automatically.
+* Tick a line in `Quest Recurring` to switch that chore off. A line that can't be read (such as a misspelled name) shows up as a Home Assistant notification.
+* New lines start tomorrow. To add them today, tap **Add Today's Recurring Chores Now** under `🔧 Parents`.
+* On vacation, switch on **Pause Quests**: no new chores, and streaks and the boss wait for you.
+
+### 4. How Scoring, Customization & the Cozy Cottage Work
 * **Daily Task Progress:** Ticking an item on a person's daily `todo.<name>` list (either in the To-Do tab/Home page or directly inside Family Quest) earns `game_todo_points` (default `5 ★`), marks them active today, and moves their hero token along the 11-step Quest Trail toward Chore Castle. Unticking reverses the points.
-* **Levels & Badges:** Level = `lifetime ÷ 100 + 1` (spending points never lowers your level). Badges celebrate 🌱 First Quest, ⭐ 100 ★, 🏆 500 ★, 🔥 7-Day Streak, 🏡 Cottage Keeper, 💎 30-Day Legend, and 👑 Points Leader.
-* **Character Customization & Shop (All 3 Viewing Modes):** Spend `★` points in the Shop on 6 Costumes, 5 Hats, 5 Chore Gear props, 4 Sidekick Companions, 10 Cottage Decorations, or real-world Family Rewards.
-* **Streak-Unlocked One-Room Cottage:** Achieving a **7-day best streak** (configurable via `input_number.game_home_unlock_streak`) permanently unlocks each player's personal one-room cottage (`14d` expands decor slots and unlocks Evening Lantern Glow; `30d` unlocks unlimited decor slots). Drag furniture anywhere inside the room to save its layout.
-* **Parent Controls (`🔧 Parents`):** Edit `todo.quest_chores` / `todo.quest_rewards`, adjust points, tune `game_todo_points` or `game_home_unlock_streak`, and tap **Start New Day** to clear yesterday's completed tasks without deducting earned points.
+* **Castle Moment:** The first time each day that someone finishes everything on their list, they reach Chore Castle: confetti, a fanfare and a treasure (`game_castle_bonus`, default `10 ★`). Put a light's entity ID in **Celebration Light** (e.g. `light.kitchen`) and it flashes in that person's color, then returns to how it was. Browsers only play the fanfare after the screen has been touched once; set `sound: false` on the card to turn it off.
+* **Weekly Boss:** Everyone's stars this week add up as damage to one shared monster. Beat it before Monday and the family earns the **Boss Reward** you typed under `🔧 Parents`. The next boss gets 90% of the stars you earned last week as its health, so it adapts to your family.
+* **Leaderboard:** Ranks stars earned *this week*, so spending never costs anyone their place. It resets on Monday.
+* **Streaks:** A day with nothing on your list (for example, not your turn) leaves your streak as it is.
+* **Living Map:** The map shows your real weather and gets dark when the sun sets. Today's calendar events stand along the trail as signposts, and a birthday hangs bunting on the castle. Tap a signpost for details. Card options: `weather_entity`, `calendars` (for calendars not named `calendar.mom` … `calendar.holidays`) and `living_map: false` to turn it off.
+* **Levels & Badges:** Level = `lifetime ÷ 100 + 1` (spending points never lowers your level). Badges celebrate First Quest, 100 ★, 500 ★, 7-Day Streak, Cottage Keeper, 30-Day Legend, and Leading This Week.
+* **Character Customization & Shop (All 3 Viewing Modes):** Spend `★` points in the Shop on 116 things: 20 Costumes, 20 Hats, 20 pieces of Chore Gear, 16 Pets and 40 Cottage Decorations, or on real-world Family Rewards. (The Meadow Adventurer tunic is free.)
+* **Two Heroes:** Everyone picks the boy or the girl hero with the two round buttons on their **Hero** tab. All costumes, hats and gear fit both. Mom starts as the girl and everyone else as the boy.
+* **Epic Style for Teens:** The **Storybook / Epic** switch on the **Hero** tab changes the game to a dark, painted fantasy look for that person only. They get a realistic hero (man or woman) with 12 sets of armor, 6 weapons, 12 companions and 12 titles to earn. Stars, streaks, tasks and the weekly boss stay shared, and switching back loses nothing. See [docs/epic-art.md](docs/epic-art.md) for the pictures.
+* **Streak-Unlocked One-Room Cottage:** Achieving a **7-day best streak** (configurable via `input_number.game_home_unlock_streak`) permanently unlocks each player's personal one-room cottage (`14d` expands decor slots and unlocks Evening Lantern Glow; `30d` raises it to 20 decor slots). Drag furniture anywhere inside the room to save its layout.
+* **Parent Controls (`🔧 Parents`):** Edit `todo.quest_chores` / `todo.quest_rewards`, adjust points, tune `game_todo_points` or `game_home_unlock_streak`, and tap **Start New Day** to clear completed tasks and deal the day's chores yourself, without deducting earned points.
 
-### 4. Local Interactive Browser Preview (No Home Assistant Required)
-Run a static web server from the repo root and open `/preview/` in your browser to test Landscape, Portrait Full-Screen, and Portrait Half-Screen modes with interactive mock family data:
+### 5. Local Interactive Browser Preview (No Home Assistant Required)
+Run a static web server from the repo root and open `/preview/` in your browser to test Landscape, Portrait Full-Screen, and Portrait Half-Screen modes with interactive mock family data. The buttons at the top right change the weather, the time of day and the boss week:
 
 ```sh
 python -m http.server 8123
 # Open http://localhost:8123/preview/
 ```
+
+### 6. Updating From an Earlier Version
+1. Replace `packages/family_game.yaml`, the whole `www/skylight-quest/` folder and your dashboard code, keeping any entity IDs you changed.
+2. Create the `Quest Recurring` list if you don't have it yet, then **restart** Home Assistant (reloading YAML is not enough).
+3. Refresh the browser with its cache cleared, or add `?v=5` (or the next number) to the card's URL under **Resources**.
+
+Points, streaks, outfits and cottages are kept. If you come from a version without weekly stars, those start at 0.
 
 ---
 
