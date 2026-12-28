@@ -186,7 +186,7 @@ From top to bottom it shows:
 3. **Calendar:** fills all the remaining height. Week is one tall row of 7 days, Biweek two rows, Month five or six. Today and Tomorrow use full-width columns.
 4. **Bottom Panel (Half-Screen):** 3 tabs (`To-Do Lists | Family Quest | Meals & Shopping`).
    * **To-Do Lists:** one checklist per person with live `★` points in each colored name strip (4 on page 1, 3 on page 2).
-   * **Family Quest:** half-screen game mode with the illustrated quest map, today's task progress, hero studio, full game shop, and streak-unlocked cottage decorator — plus a `⛶ Full` button to switch to the full-screen `family-quest-portrait` view.
+   * **Family Quest:** half-screen game mode with the illustrated quest map, today's task progress, hero studio, full game shop, and streak-unlocked cottage decorator — plus a `Full` button to switch to the full-screen `family-quest-portrait` view.
    * **Meals & Shopping:** weekly dinners from `calendar.meals` beside `todo.shopping_list`.
 
 ### Setup
@@ -253,9 +253,10 @@ Each line in `Quest Recurring` is one chore, written as `Chore | who | when`:
 * **Leaderboard:** Ranks stars earned *this week*, so spending never costs anyone their place. It resets on Monday.
 * **Streaks:** A day with nothing on your list (for example, not your turn) leaves your streak as it is.
 * **Living Map:** The map shows your real weather and gets dark when the sun sets. Today's calendar events stand along the trail as signposts, and a birthday hangs bunting on the castle. Tap a signpost for details. Card options: `weather_entity`, `calendars` (for calendars not named `calendar.mom` … `calendar.holidays`) and `living_map: false` to turn it off.
-* **Levels & Badges:** Level = `lifetime ÷ 100 + 1` (spending points never lowers your level). Badges celebrate 🌱 First Quest, ⭐ 100 ★, 🏆 500 ★, 🔥 7-Day Streak, 🏡 Cottage Keeper, 💎 30-Day Legend, and 👑 Leading This Week.
-* **Character Customization & Shop (All 3 Viewing Modes):** Spend `★` points in the Shop on 6 Costumes, 5 Hats, 5 Chore Gear props, 4 Sidekick Companions, 10 Cottage Decorations, or real-world Family Rewards.
-* **Streak-Unlocked One-Room Cottage:** Achieving a **7-day best streak** (configurable via `input_number.game_home_unlock_streak`) permanently unlocks each player's personal one-room cottage (`14d` expands decor slots and unlocks Evening Lantern Glow; `30d` unlocks unlimited decor slots). Drag furniture anywhere inside the room to save its layout.
+* **Levels & Badges:** Level = `lifetime ÷ 100 + 1` (spending points never lowers your level). Badges celebrate First Quest, 100 ★, 500 ★, 7-Day Streak, Cottage Keeper, 30-Day Legend, and Leading This Week.
+* **Character Customization & Shop (All 3 Viewing Modes):** Spend `★` points in the Shop on 116 things: 20 Costumes, 20 Hats, 20 pieces of Chore Gear, 16 Pets and 40 Cottage Decorations, or on real-world Family Rewards. (The Meadow Adventurer tunic is free.)
+* **Two Heroes:** Everyone picks the boy or the girl hero with the two round buttons on their **Hero** tab. All costumes, hats and gear fit both. Mom starts as the girl and everyone else as the boy.
+* **Streak-Unlocked One-Room Cottage:** Achieving a **7-day best streak** (configurable via `input_number.game_home_unlock_streak`) permanently unlocks each player's personal one-room cottage (`14d` expands decor slots and unlocks Evening Lantern Glow; `30d` raises it to 20 decor slots). Drag furniture anywhere inside the room to save its layout.
 * **Parent Controls (`🔧 Parents`):** Edit `todo.quest_chores` / `todo.quest_rewards`, adjust points, tune `game_todo_points` or `game_home_unlock_streak`, and tap **Start New Day** to clear completed tasks and deal the day's chores yourself, without deducting earned points.
 
 ### 5. Local Interactive Browser Preview (No Home Assistant Required)
@@ -268,10 +269,10 @@ python -m http.server 8123
 
 ### 6. Updating From an Earlier Version
 1. Replace `packages/family_game.yaml`, the whole `www/skylight-quest/` folder and your dashboard code, keeping any entity IDs you changed.
-2. Create the `Quest Recurring` list, then **restart** Home Assistant (reloading YAML is not enough).
-3. Refresh the browser with its cache cleared, or add `?v=2` to the card's URL under **Resources**.
+2. Create the `Quest Recurring` list if you don't have it yet, then **restart** Home Assistant (reloading YAML is not enough).
+3. Refresh the browser with its cache cleared, or add `?v=3` (or the next number) to the card's URL under **Resources**.
 
-Points, streaks, outfits and cottages are kept. Weekly stars start at 0.
+Points, streaks, outfits and cottages are kept. If you come from a version without weekly stars, those start at 0.
 
 ---
 

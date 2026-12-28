@@ -5,8 +5,9 @@
  * Supports 3 viewing modes: `landscape`, `portrait`, and `portrait-half`.
  */
 
+// body: which hero someone starts as, "g" girl or "b" boy (the default). Anyone can switch on the Hero tab.
 const PLAYERS = [
-  { key: "mom",    name: "Mom",    todo: "todo.mom",    colorVar: "--mom-default-primary-color",    color: "#fb8072" },
+  { key: "mom",    name: "Mom",    todo: "todo.mom",    colorVar: "--mom-default-primary-color",    color: "#fb8072", body: "g" },
   { key: "dad",    name: "Dad",    todo: "todo.dad",    colorVar: "--dad-default-primary-color",    color: "#80b1d3" },
   { key: "henry",  name: "Henry",  todo: "todo.henry",  colorVar: "--henry-default-primary-color",  color: "#fdbf6f" },
   { key: "liesel", name: "Liesel", todo: "todo.liesel", colorVar: "--liesel-default-primary-color", color: "#cab2d6" },
@@ -96,79 +97,260 @@ const DEFAULT_KIND = { icon: "e_flag.png", place: "Waypoint" };
 
 // Weather entity state -> what the sky over the map does
 const WEATHER = {
-  "sunny":           { icon: "☀️", label: "Sunny",         fx: ["sun"] },
-  "clear-night":     { icon: "🌙", label: "Clear night",   fx: [] },
-  "partlycloudy":    { icon: "⛅", label: "Partly cloudy", fx: ["sun"], clouds: 2 },
-  "cloudy":          { icon: "☁️", label: "Cloudy",        fx: ["grey"], clouds: 4 },
-  "fog":             { icon: "🌫️", label: "Foggy",         fx: ["fog"] },
-  "windy":           { icon: "💨", label: "Windy",         fx: ["wind"], clouds: 1 },
-  "windy-variant":   { icon: "💨", label: "Windy",         fx: ["wind"], clouds: 3 },
-  "rainy":           { icon: "🌧️", label: "Rainy",         fx: ["grey", "rain"], clouds: 3 },
-  "pouring":         { icon: "🌧️", label: "Pouring",       fx: ["storm", "rain", "rain2"], clouds: 4 },
-  "lightning":       { icon: "🌩️", label: "Thunder",       fx: ["storm", "bolt"], clouds: 4 },
-  "lightning-rainy": { icon: "⛈️", label: "Thunderstorm",  fx: ["storm", "rain", "bolt"], clouds: 4 },
-  "snowy":           { icon: "🌨️", label: "Snowing",       fx: ["frost", "snow"], clouds: 2 },
-  "snowy-rainy":     { icon: "🌨️", label: "Sleet",         fx: ["grey", "snow", "rain"], clouds: 3 },
-  "hail":            { icon: "🌨️", label: "Hail",          fx: ["storm", "snow"], clouds: 3 },
+  "sunny":           { icon: "sun", label: "Sunny",         fx: ["sun"] },
+  "clear-night":     { icon: "moon", label: "Clear night",   fx: [] },
+  "partlycloudy":    { icon: "partly", label: "Partly cloudy", fx: ["sun"], clouds: 2 },
+  "cloudy":          { icon: "cloud", label: "Cloudy",        fx: ["grey"], clouds: 4 },
+  "fog":             { icon: "fog", label: "Foggy",         fx: ["fog"] },
+  "windy":           { icon: "wind", label: "Windy",         fx: ["wind"], clouds: 1 },
+  "windy-variant":   { icon: "wind", label: "Windy",         fx: ["wind"], clouds: 3 },
+  "rainy":           { icon: "rain", label: "Rainy",         fx: ["grey", "rain"], clouds: 3 },
+  "pouring":         { icon: "rain", label: "Pouring",       fx: ["storm", "rain", "rain2"], clouds: 4 },
+  "lightning":       { icon: "bolt", label: "Thunder",       fx: ["storm", "bolt"], clouds: 4 },
+  "lightning-rainy": { icon: "storm", label: "Thunderstorm",  fx: ["storm", "rain", "bolt"], clouds: 4 },
+  "snowy":           { icon: "snow", label: "Snowing",       fx: ["frost", "snow"], clouds: 2 },
+  "snowy-rainy":     { icon: "snow", label: "Sleet",         fx: ["grey", "snow", "rain"], clouds: 3 },
+  "hail":            { icon: "snow", label: "Hail",          fx: ["storm", "snow"], clouds: 3 },
 };
+
+// Raise this when pictures change, so browsers fetch them again
+const ART_VERSION = 3;
 
 const EVENT_REFRESH_MS = 5 * 60 * 1000;
 const SEEN_KEY = "skylight_quest_seen_v1";
 
+// slot: c costume, h hat, g gear, p pet, d cottage decor. Sorted by price.
 const COSTUMES = [
-  { id: "c_vil", slot: "c", name: "Meadow Adventurer", cost: 0,   desc: "Cozy moss-green tunic for everyday quests.", hatTop: -4, hatLeft: 50, hatWidth: 50 },
-  { id: "c_knt", slot: "c", name: "Broom Knight",      cost: 40,  desc: "Polished tin-pot plate armor for brave sweepers.", hatTop: -4, hatLeft: 50, hatWidth: 50 },
-  { id: "c_rog", slot: "c", name: "Suds Scout",        cost: 50,  desc: "Teal capelet and trusty dishcloth at the ready.", hatTop: -4, hatLeft: 50, hatWidth: 50 },
-  { id: "c_wiz", slot: "c", name: "Golden-Spoon Mage", cost: 65,  desc: "Starry indigo robes enchanted with tidy magic.", hatTop: -2, hatLeft: 50, hatWidth: 52 },
-  { id: "c_drg", slot: "c", name: "Dragon Tamer",      cost: 90,  desc: "Fiery vermilion scale cloak from Dish-Dragon Pond.", hatTop: -3, hatLeft: 50, hatWidth: 50 },
-  { id: "c_roy", slot: "c", name: "Chore Monarch",     cost: 120, desc: "Sunburst royal velvet mantle for household legends.", hatTop: -3, hatLeft: 50, hatWidth: 50 },
+  { id: "c_vil", slot: "c", name: "Meadow Adventurer", cost: 0, desc: "Cozy moss-green tunic for everyday quests." },
+  { id: "c_knt", slot: "c", name: "Broom Knight", cost: 40, desc: "Polished tin-pot plate armor for brave sweepers." },
+  { id: "c_grd", slot: "c", name: "Garden Keeper", cost: 40, desc: "Patched dungarees with a daisy in the pocket." },
+  { id: "c_chf", slot: "c", name: "Kitchen Captain", cost: 45, desc: "A crisp white jacket that fears no spaghetti." },
+  { id: "c_ran", slot: "c", name: "Puddle Jumper", cost: 45, desc: "Sunny raincoat and boots made for splashing." },
+  { id: "c_rog", slot: "c", name: "Suds Scout", cost: 50, desc: "Teal capelet and trusty dishcloth at the ready." },
+  { id: "c_bee", slot: "c", name: "Busy Bumblebee", cost: 55, desc: "Stripes, wings and never a moment idle." },
+  { id: "c_det", slot: "c", name: "Lost-Sock Detective", cost: 60, desc: "Tweed cape for cracking the case of the missing sock." },
+  { id: "c_wiz", slot: "c", name: "Golden-Spoon Mage", cost: 65, desc: "Starry indigo robes enchanted with tidy magic." },
+  { id: "c_fir", slot: "c", name: "Fire Brigade Hero", cost: 65, desc: "Bright-striped coat for daring rescues." },
+  { id: "c_nin", slot: "c", name: "Quiet-Feet Ninja", cost: 70, desc: "Tidies the whole room without a sound." },
+  { id: "c_brd", slot: "c", name: "Merry Minstrel", cost: 70, desc: "Two-colored tunic for singing while you sweep." },
+  { id: "c_pir", slot: "c", name: "Pirate Swabber", cost: 75, desc: "Nobody swabs a deck like this buccaneer." },
+  { id: "c_frs", slot: "c", name: "Frost Wanderer", cost: 80, desc: "Fur-trimmed coat stitched with snowflakes." },
+  { id: "c_din", slot: "c", name: "Dino Romper", cost: 85, desc: "Rawr! Comes with a tail and tiny toe claws." },
+  { id: "c_fai", slot: "c", name: "Forest Fairy", cost: 90, desc: "Leaf dress and wings that catch the light." },
+  { id: "c_drg", slot: "c", name: "Dragon Tamer", cost: 90, desc: "Fiery vermilion scale cloak from Dish-Dragon Pond." },
+  { id: "c_gwn", slot: "c", name: "Rose Garden Gown", cost: 100, desc: "A ball gown with roses down the skirt." },
+  { id: "c_ast", slot: "c", name: "Star Explorer", cost: 110, desc: "Space suit for chores on far-off moons." },
+  { id: "c_sup", slot: "c", name: "Captain Tidy", cost: 115, desc: "Cape, star and the power of clean floors." },
+  { id: "c_roy", slot: "c", name: "Chore Monarch", cost: 120, desc: "Sunburst royal velvet mantle for household legends." },
 ];
 
 const HATS = [
-  { id: "h_flw", slot: "h", name: "Wildflower Garland",  cost: 25, desc: "Berry-wood wreath woven with meadow blossoms." },
-  { id: "h_sun", slot: "h", name: "Sun-Lion Crown",      cost: 35, desc: "Golden sunburst crown fit for a bright day." },
-  { id: "h_hlm", slot: "h", name: "Knight Visor Crest",  cost: 40, desc: "Sturdy colander helm with a red feather plume." },
-  { id: "h_wiz", slot: "h", name: "Starry Wizard Hat",   cost: 45, desc: "Crooked indigo felt hat sprinkled with stars." },
+  { id: "h_flw", slot: "h", name: "Wildflower Garland", cost: 25, desc: "Berry-wood wreath woven with meadow blossoms." },
+  { id: "h_bow", slot: "h", name: "Big Red Bow", cost: 25, desc: "Polka dots you can see from the castle." },
+  { id: "h_str", slot: "h", name: "Straw Sun Hat", cost: 30, desc: "Shade for long days in the garden." },
+  { id: "h_rai", slot: "h", name: "Puddle Hat", cost: 30, desc: "Keeps every last drop off your nose." },
+  { id: "h_bea", slot: "h", name: "Bobble Beanie", cost: 30, desc: "Knitted by Grandma, topped with a pompom." },
+  { id: "h_sun", slot: "h", name: "Sun-Lion Crown", cost: 35, desc: "Golden sunburst crown fit for a bright day." },
+  { id: "h_ear", slot: "h", name: "Bunny Ears", cost: 35, desc: "For hopping from one chore to the next." },
+  { id: "h_cat", slot: "h", name: "Cat Ears", cost: 35, desc: "Purrfect for sneaking up on dust bunnies." },
+  { id: "h_chf", slot: "h", name: "Puffy Chef Hat", cost: 35, desc: "The taller the hat, the tastier the soup." },
+  { id: "h_hlm", slot: "h", name: "Knight Visor Crest", cost: 40, desc: "Sturdy colander helm with a red feather plume." },
+  { id: "h_bee", slot: "h", name: "Bumble Feelers", cost: 40, desc: "They wiggle when you hurry." },
+  { id: "h_det", slot: "h", name: "Sleuth's Cap", cost: 40, desc: "Every clue fits under this tweed cap." },
+  { id: "h_wiz", slot: "h", name: "Starry Wizard Hat", cost: 45, desc: "Crooked indigo felt hat sprinkled with stars." },
+  { id: "h_fir", slot: "h", name: "Fire Chief Helmet", cost: 45, desc: "Shiny, red and ready for the bell." },
+  { id: "h_frg", slot: "h", name: "Froggy Hood", cost: 50, desc: "It watches where you're going." },
+  { id: "h_pir", slot: "h", name: "Pirate Tricorne", cost: 55, desc: "Hat of the terror of the seven sinks." },
+  { id: "h_mus", slot: "h", name: "Toadstool Cap", cost: 55, desc: "Borrowed from the edge of the forest." },
+  { id: "h_vik", slot: "h", name: "Viking Helm", cost: 60, desc: "Horns first, dishes second." },
   { id: "h_hrn", slot: "h", name: "Dragon-Horn Circlet", cost: 75, desc: "Vermilion dragon horns set in golden flame." },
+  { id: "h_tia", slot: "h", name: "Moonstone Tiara", cost: 80, desc: "Silver points with a glowing blue stone." },
 ];
 
 const GEAR = [
-  { id: "g_brm", slot: "g", name: "Enchanted Broom",    cost: 30, desc: "Sweeps dust bunnies clear across the meadow." },
-  { id: "g_spg", slot: "g", name: "Sponge Shield",      cost: 35, desc: "Blocks sticky spills and sink splashes." },
-  { id: "g_spr", slot: "g", name: "Bubble Sprayer",     cost: 40, desc: "Spritzes sparkling soap suds in one squeeze." },
-  { id: "g_spn", slot: "g", name: "Golden Spoon",       cost: 45, desc: "Shining kitchen relic for dinner helpers." },
-  { id: "g_lnt", slot: "g", name: "Ridge Lantern",      cost: 55, desc: "Lights the mountain road at dusk." },
+  { id: "g_brm", slot: "g", name: "Enchanted Broom", cost: 30, desc: "Sweeps dust bunnies clear across the meadow." },
+  { id: "g_dst", slot: "g", name: "Feather Duster", cost: 30, desc: "Tickles cobwebs until they let go." },
+  { id: "g_mop", slot: "g", name: "Mighty Mop", cost: 30, desc: "Spills don't stand a chance." },
+  { id: "g_bkt", slot: "g", name: "Bubble Bucket", cost: 30, desc: "Always full of the best bubbles." },
+  { id: "g_spg", slot: "g", name: "Sponge Shield", cost: 35, desc: "Blocks sticky spills and sink splashes." },
+  { id: "g_rke", slot: "g", name: "Leaf Rake", cost: 35, desc: "Makes piles that are perfect for jumping in." },
+  { id: "g_wtr", slot: "g", name: "Watering Can", cost: 35, desc: "Grows sunflowers as tall as you." },
+  { id: "g_pan", slot: "g", name: "Sunny-Side Pan", cost: 35, desc: "Breakfast is served, hero." },
+  { id: "g_spr", slot: "g", name: "Bubble Sprayer", cost: 40, desc: "Spritzes sparkling soap suds in one squeeze." },
+  { id: "g_net", slot: "g", name: "Butterfly Net", cost: 40, desc: "Catch, admire and let go again." },
+  { id: "g_bok", slot: "g", name: "Book of Tidy Spells", cost: 40, desc: "Page one: \"Put it back where you found it.\"" },
+  { id: "g_spn", slot: "g", name: "Golden Spoon", cost: 45, desc: "Shining kitchen relic for dinner helpers." },
+  { id: "g_umb", slot: "g", name: "Ladybird Umbrella", cost: 45, desc: "Red with white spots, rain or shine." },
+  { id: "g_swd", slot: "g", name: "Wooden Sword", cost: 45, desc: "For duels before dinner." },
+  { id: "g_flg", slot: "g", name: "Quest Banner", cost: 50, desc: "Wave it when the last chore is done." },
+  { id: "g_lnt", slot: "g", name: "Ridge Lantern", cost: 55, desc: "Lights the mountain road at dusk." },
+  { id: "g_bal", slot: "g", name: "Party Balloons", cost: 55, desc: "Three balloons, all of them yours." },
+  { id: "g_shd", slot: "g", name: "Pot-Lid Shield", cost: 60, desc: "Once a pot lid, now a legend." },
+  { id: "g_lut", slot: "g", name: "Minstrel's Lute", cost: 65, desc: "Plays a tune that makes brooms dance." },
+  { id: "g_wnd", slot: "g", name: "Star Wand", cost: 70, desc: "Swish, flick, sparkle." },
 ];
 
 const COMPANIONS = [
+  { id: "p_mse", slot: "p", name: "Cheese Mouse", cost: 40, desc: "Finds every crumb, saves the cheese." },
   { id: "p_slm", slot: "p", name: "Sparkle Suds Buddy", cost: 45, desc: "A bubbly turquoise helper who loves dish duty." },
-  { id: "p_pny", slot: "p", name: "Meadow Pony",        cost: 50, desc: "Faithful brown pony from outside the cottage." },
+  { id: "p_hdg", slot: "p", name: "Apple Hedgehog", cost: 45, desc: "Carries snacks on his back." },
+  { id: "p_frg", slot: "p", name: "Frog Prince", cost: 45, desc: "No kisses needed, just clean socks." },
+  { id: "p_trt", slot: "p", name: "Garden Tortoise", cost: 50, desc: "Slow, steady and always finishes." },
+  { id: "p_pny", slot: "p", name: "Meadow Pony", cost: 50, desc: "Faithful brown pony from outside the cottage." },
+  { id: "p_bny", slot: "p", name: "Carrot Bunny", cost: 50, desc: "Not the dusty kind." },
+  { id: "p_cat", slot: "p", name: "Grey Mouser", cost: 55, desc: "Approves of warm laundry." },
+  { id: "p_dog", slot: "p", name: "Loyal Pup", cost: 55, desc: "Wags at every finished chore." },
+  { id: "p_pen", slot: "p", name: "Scarf Penguin", cost: 60, desc: "Waddles along in a warm red scarf." },
   { id: "p_tgr", slot: "p", name: "Sun-Face Tiger Cub", cost: 60, desc: "Cheerful striped cub with a golden sun mane." },
+  { id: "p_owl", slot: "p", name: "Wise Owl", cost: 65, desc: "Helps with homework, mostly by blinking." },
+  { id: "p_fox", slot: "p", name: "Clever Fox", cost: 70, desc: "Knows every shortcut on the trail." },
+  { id: "p_rob", slot: "p", name: "Tin Helper", cost: 80, desc: "Beep. Dishes. Boop." },
   { id: "p_drg", slot: "p", name: "Pocket Dish-Dragon", cost: 85, desc: "Tiny fiery dragon who dries plates in a flash." },
+  { id: "p_uni", slot: "p", name: "Moonbeam Unicorn", cost: 95, desc: "Leaves a little stardust wherever it walks." },
 ];
 
+// x, y, w: starting place and width in % of the room. zone: w wall, h hanging, r rug, f floor.
 const DECOR = [
-  { id: "d_plt", slot: "d", name: "Potted Berry Tree",  cost: 25, x: 14, y: 64, w: 13, z: 2, desc: "Miniature teal berry tree in terracotta." },
-  { id: "d_rug", slot: "d", name: "Sunburst Oval Rug",  cost: 30, x: 48, y: 82, w: 28, z: 1, desc: "Hand-woven folk rug in ochre, red & teal." },
-  { id: "d_lmp", slot: "d", name: "Hanging Lantern",    cost: 35, x: 50, y: 18, w: 11, z: 6, desc: "Warm wrought-iron lantern hung from rafters." },
-  { id: "d_tbl", slot: "d", name: "Tea & Berry Table",  cost: 40, x: 65, y: 76, w: 16, z: 5, desc: "Round timber table with mug and berries." },
-  { id: "d_tap", slot: "d", name: "Moon Wall Tapestry", cost: 40, x: 33, y: 34, w: 13, z: 2, desc: "Plum banner embroidered with moon and stars." },
-  { id: "d_bks", slot: "d", name: "Storybook Shelf",    cost: 45, x: 73, y: 53, w: 15, z: 3, desc: "Tall wooden bookcase packed with tales." },
-  { id: "d_chs", slot: "d", name: "Wildflower Chest",   cost: 50, x: 37, y: 69, w: 14, z: 3, desc: "Painted wooden chest for quest treasures." },
-  { id: "d_bed", slot: "d", name: "Patchwork Quilt Bed",cost: 55, x: 31, y: 68, w: 22, z: 3, desc: "Warm timber bed with a stitched quilt." },
-  { id: "d_cat", slot: "d", name: "Sleeping Hearth Cat",cost: 60, x: 41, y: 80, w: 12, z: 5, desc: "Ginger tabby snoozing on a teal cushion." },
-  { id: "d_frp", slot: "d", name: "Stone Hearth",       cost: 65, x: 50, y: 54, w: 21, z: 2, desc: "Crackling fireplace with a little red kettle." },
+  { id: "d_plt", slot: "d", name: "Potted Berry Tree", cost: 25, x: 14, y: 64, w: 13, zone: "f", desc: "Miniature teal berry tree in terracotta." },
+  { id: "d_wth", slot: "d", name: "Berry Wreath", cost: 25, x: 39, y: 34, w: 11, zone: "w", desc: "Evergreen wreath with a big red bow." },
+  { id: "d_mus", slot: "d", name: "Toadstool Stool", cost: 25, x: 22, y: 82, w: 11, zone: "f", desc: "Just the right height for tying shoes." },
+  { id: "d_snf", slot: "d", name: "Sunflower Pot", cost: 25, x: 86, y: 72, w: 12, zone: "f", desc: "Three sunflowers that always face you." },
+  { id: "d_rug", slot: "d", name: "Sunburst Oval Rug", cost: 30, x: 48, y: 82, w: 28, zone: "r", desc: "Hand-woven folk rug in ochre, red & teal." },
+  { id: "d_rg2", slot: "d", name: "Patchwork Rug", cost: 30, x: 50, y: 84, w: 26, zone: "r", desc: "Every square was once somebody's shirt." },
+  { id: "d_hrb", slot: "d", name: "Drying Herbs", cost: 30, x: 70, y: 22, w: 14, zone: "h", desc: "Lavender, mint and something for soup." },
+  { id: "d_shl", slot: "d", name: "Mug Shelf", cost: 30, x: 63, y: 36, w: 13, zone: "w", desc: "Everyone's favorite mug has a hook." },
+  { id: "d_ted", slot: "d", name: "Big Teddy", cost: 30, x: 79, y: 82, w: 12, zone: "f", desc: "Excellent listener. One patched tummy." },
+  { id: "d_bnt", slot: "d", name: "Party Bunting", cost: 35, x: 36, y: 23, w: 20, zone: "h", desc: "Because today is worth celebrating." },
+  { id: "d_drm", slot: "d", name: "Marching Drum", cost: 35, x: 33, y: 84, w: 11, zone: "f", desc: "Rat-a-tat-tat, time to tidy up!" },
+  { id: "d_lmp", slot: "d", name: "Hanging Lantern", cost: 35, x: 50, y: 18, w: 11, zone: "h", desc: "Warm wrought-iron lantern hung from rafters." },
+  { id: "d_map", slot: "d", name: "Treasure Map", cost: 35, x: 45, y: 35, w: 14, zone: "w", desc: "X marks the missing remote." },
+  { id: "d_ptr", slot: "d", name: "Family Portrait", cost: 35, x: 57, y: 35, w: 13, zone: "w", desc: "Everybody held still for once." },
+  { id: "d_mob", slot: "d", name: "Starry Mobile", cost: 40, x: 62, y: 23, w: 12, zone: "h", desc: "Moon, stars and one small planet." },
+  { id: "d_tbl", slot: "d", name: "Tea & Berry Table", cost: 40, x: 65, y: 76, w: 16, zone: "f", desc: "Round timber table with mug and berries." },
+  { id: "d_tap", slot: "d", name: "Moon Wall Tapestry", cost: 40, x: 33, y: 34, w: 13, zone: "w", desc: "Plum banner embroidered with moon and stars." },
+  { id: "d_rck", slot: "d", name: "Rocking Chair", cost: 40, x: 77, y: 65, w: 14, zone: "f", desc: "Creaks in a friendly way." },
+  { id: "d_cak", slot: "d", name: "Celebration Cake", cost: 40, x: 59, y: 85, w: 11, zone: "f", desc: "Three cherries, no calories." },
+  { id: "d_glb", slot: "d", name: "Spinning Globe", cost: 40, x: 26, y: 63, w: 12, zone: "f", desc: "Close your eyes and point." },
+  { id: "d_mir", slot: "d", name: "Golden Mirror", cost: 45, x: 69, y: 38, w: 11, zone: "w", desc: "Mirror, mirror, who did the dishes?" },
+  { id: "d_clk", slot: "d", name: "Cuckoo Clock", cost: 45, x: 27, y: 35, w: 11, zone: "w", desc: "Tells you when it's time to tidy." },
+  { id: "d_bks", slot: "d", name: "Storybook Shelf", cost: 45, x: 73, y: 53, w: 15, zone: "f", desc: "Tall wooden bookcase packed with tales." },
+  { id: "d_xms", slot: "d", name: "Festive Fir", cost: 45, x: 26, y: 56, w: 17, zone: "f", desc: "Candles, baubles and a golden star." },
+  { id: "d_cag", slot: "d", name: "Songbird", cost: 45, x: 75, y: 26, w: 10, zone: "h", desc: "Sings along with the washing-up." },
+  { id: "d_win", slot: "d", name: "Round Window", cost: 50, x: 60, y: 36, w: 14, zone: "w", desc: "A burrow-sized view of the hills." },
+  { id: "d_chs", slot: "d", name: "Wildflower Chest", cost: 50, x: 37, y: 69, w: 14, zone: "f", desc: "Painted wooden chest for quest treasures." },
+  { id: "d_ten", slot: "d", name: "Reading Tent", cost: 50, x: 28, y: 66, w: 19, zone: "f", desc: "One grown-up allowed, if they knock." },
+  { id: "d_trn", slot: "d", name: "Toy Steam Train", cost: 50, x: 44, y: 86, w: 16, zone: "f", desc: "Next stop: under the sofa." },
+  { id: "d_rkh", slot: "d", name: "Rocking Horse", cost: 50, x: 70, y: 83, w: 15, zone: "f", desc: "Gallops all day without leaving the rug." },
+  { id: "d_cld", slot: "d", name: "Bubbling Cauldron", cost: 55, x: 38, y: 80, w: 13, zone: "f", desc: "Smells like soup. Is probably soup." },
+  { id: "d_bed", slot: "d", name: "Patchwork Quilt Bed", cost: 55, x: 31, y: 68, w: 22, zone: "f", desc: "Warm timber bed with a stitched quilt." },
+  { id: "d_crs", slot: "d", name: "Family Crest", cost: 55, x: 51, y: 33, w: 14, zone: "w", desc: "Crossed spoons for a house of brave cooks." },
+  { id: "d_sof", slot: "d", name: "Red Velvet Sofa", cost: 60, x: 66, y: 65, w: 22, zone: "f", desc: "Room for everyone if you squeeze." },
+  { id: "d_cat", slot: "d", name: "Sleeping Hearth Cat", cost: 60, x: 41, y: 80, w: 12, zone: "f", desc: "Ginger tabby snoozing on a teal cushion." },
+  { id: "d_tel", slot: "d", name: "Star Telescope", cost: 60, x: 15, y: 72, w: 15, zone: "f", desc: "Points at the window, just in case." },
+  { id: "d_frp", slot: "d", name: "Stone Hearth", cost: 65, x: 50, y: 54, w: 21, zone: "f", desc: "Crackling fireplace with a little red kettle." },
+  { id: "d_arm", slot: "d", name: "Standing Armor", cost: 70, x: 82, y: 58, w: 14, zone: "f", desc: "He won't move. Probably." },
+  { id: "d_aqu", slot: "d", name: "Fish Tank", cost: 75, x: 37, y: 62, w: 18, zone: "f", desc: "Three fish, one tiny castle." },
+  { id: "d_pia", slot: "d", name: "Upright Piano", cost: 80, x: 63, y: 60, w: 21, zone: "f", desc: "Only slightly out of tune." },
 ];
+
+// Where hats and gear sit on the hero: [left, top, width] in the 320 x 420 space
+// all costume and head pictures share.
+const FIT = {
+  h_flw: [90.0, 16.0, 141.0],
+  h_bow: [80.0, -21.0, 160.0],
+  h_str: [50.0, -19.0, 219.0],
+  h_rai: [57.0, -25.0, 207.0],
+  h_bea: [78.0, -57.0, 164.0],
+  h_sun: [74.0, -35.0, 171.0],
+  h_ear: [93.0, -77.0, 135.0],
+  h_cat: [91.0, -27.0, 137.0],
+  h_chf: [75.0, -74.0, 170.0],
+  h_hlm: [62.0, -68.0, 195.0],
+  h_bee: [91.0, -55.0, 138.0],
+  h_det: [88.0, -38.0, 145.0],
+  h_wiz: [65.0, -85.0, 190.0],
+  h_fir: [65.0, -35.0, 190.0],
+  h_frg: [82.0, -37.0, 156.0],
+  h_pir: [62.0, -29.0, 196.0],
+  h_mus: [68.0, -50.0, 184.0],
+  h_vik: [46.0, -43.0, 230.0],
+  h_hrn: [74.0, -46.0, 172.0],
+  h_tia: [99.0, -24.0, 121.0],
+  g_brm: [34.0, 177.0, 113.0],
+  g_dst: [24.0, 124.0, 92.0],
+  g_mop: [50.0, 113.0, 79.0],
+  g_bkt: [41.0, 284.0, 80.0],
+  g_spg: [23.0, 201.0, 102.0],
+  g_rke: [26.0, 76.0, 81.0],
+  g_wtr: [-13.0, 278.0, 138.0],
+  g_pan: [12.0, 153.0, 96.0],
+  g_spr: [34.0, 250.0, 89.0],
+  g_net: [10.0, 9.0, 91.0],
+  g_bok: [46.0, 213.0, 82.0],
+  g_spn: [-15.0, 134.0, 114.0],
+  g_umb: [-18.0, 52.0, 174.0],
+  g_swd: [34.0, 88.0, 81.0],
+  g_flg: [-45.0, 54.0, 144.0],
+  g_lnt: [50.0, 291.0, 62.0],
+  g_bal: [-40.0, 67.0, 153.0],
+  g_shd: [22.0, 207.0, 104.0],
+  g_lut: [29.0, 129.0, 109.0],
+  g_wnd: [12.0, 139.0, 91.0],
+};
+// Gear carried in front of the hand instead of gripped by it
+const GEAR_IN_FRONT = new Set(["g_spg", "g_shd", "g_bok"]);
+
+// A helper holds 255 characters (42 items), so what someone owns is spread over three
+const OWNED_FIELDS = ["owned", "owned_2", "owned_3"];
+const MAX_DECOR = 20; // what fits in the 255 characters of a room layout
+
+const SHOP_CATS = [
+  { id: "c", icon: "shirt",  label: "Costumes", items: COSTUMES },
+  { id: "h", icon: "hat",    label: "Hats",     items: HATS },
+  { id: "g", icon: "broom",  label: "Gear",     items: GEAR },
+  { id: "p", icon: "paw",    label: "Pets",     items: COMPANIONS },
+  { id: "d", icon: "sofa",   label: "Decor",    items: DECOR },
+  { id: "r", icon: "gift",   label: "Rewards",  items: [] },
+];
+
+// Places to try, in order, when a piece's usual spot in the room is taken
+const ROOM_SPOTS = {
+  w: [[27, 34], [39, 34], [51, 34], [63, 34], [74, 34], [33, 50], [45, 50], [57, 50], [69, 50]],
+  h: [[50, 18], [36, 22], [64, 22], [25, 22], [76, 22]],
+  r: [[48, 82], [28, 84], [72, 84]],
+  f: [[30, 58], [44, 58], [58, 58], [72, 58], [15, 70], [86, 70], [29, 71], [73, 71], [22, 84], [36, 85], [66, 85], [80, 84], [90, 85], [10, 85]],
+};
+const roomBox = (def, x, y) => ({ x, y, w: def.w, h: (def.w * 16) / 9 });
+
+// The usual spot if it is free, else the least crowded one
+function freeSpot(def, placed) {
+  const others = placed.filter((p) => ITEM_BY_ID[p.id].zone === def.zone).map((p) => roomBox(ITEM_BY_ID[p.id], p.x, p.y));
+  if (def.zone === "f") others.push({ x: 53, y: 73, w: 12, h: 26 }); // the hero
+  let best = null;
+  for (const [x, y] of [[def.x, def.y], ...ROOM_SPOTS[def.zone]]) {
+    const a = roomBox(def, x, y);
+    const crowd = others.reduce((sum, b) => {
+      const ox = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2);
+      const oy = Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2);
+      return ox > 0 && oy > 0 ? sum + (ox * oy) / Math.min(a.w * a.h, b.w * b.h) : sum;
+    }, 0);
+    if (!best || crowd < best.crowd - 0.01) best = { x, y, crowd };
+    if (crowd < 0.15) break;
+  }
+  return { id: def.id, x: best.x, y: best.y };
+}
 
 const ALL_ITEMS = [...COSTUMES, ...HATS, ...GEAR, ...COMPANIONS, ...DECOR];
 const ITEM_BY_ID = Object.fromEntries(ALL_ITEMS.map((item) => [item.id, item]));
 
 function parseEquipped(raw) {
-  const res = { c: "c_vil", h: "", g: "", p: "" };
+  const res = { c: "c_vil", h: "", g: "", p: "", b: "" };
   if (!raw || raw === "unknown" || raw === "unavailable") return res;
   for (const part of String(raw).split(";")) {
     const [k, v] = part.split("=");
-    if (k && k in res && v && ITEM_BY_ID[v]) {
+    if (k === "b") {
+      if (v === "g" || v === "b") res.b = v;
+    } else if (k && k in res && v && ITEM_BY_ID[v]) {
       res[k] = v;
     }
   }
@@ -275,7 +457,7 @@ class SkylightQuestCard extends HTMLElement {
     this._tab = "quest";          // quest | hero | shop | cottage
     this._questPanel = "tasks";   // tasks | leaderboard (used in compact / portrait-half)
     this._heroSlot = "c";         // c | h | g | p
-    this._shopCat = "costumes";   // costumes | accessories | decor | rewards
+    this._shopCat = "c";   // an id from SHOP_CATS
     this._previewItemId = "";
     this._selectedPlayer = "henry";
     this._todos = {};             // { mom: { items: [...], loaded: true }, ... }
@@ -395,7 +577,7 @@ class SkylightQuestCard extends HTMLElement {
         s[`input_number.${p.key}_best_streak`]?.state,
         s[`input_number.${p.key}_todo_done`]?.state,
         s[`input_boolean.${p.key}_active_today`]?.state,
-        s[`input_text.${p.key}_owned`]?.state,
+        ...OWNED_FIELDS.map((f) => s[`input_text.${p.key}_${f}`]?.state),
         s[`input_text.${p.key}_equipped`]?.state,
         s[`input_text.${p.key}_room`]?.state,
         s[p.todo]?.state,
@@ -690,7 +872,7 @@ class SkylightQuestCard extends HTMLElement {
       inner = `
         <img class="sq-cel-boss" src="${escHtml(this._art(boss.art))}" alt="" />
         <h2>The ${escHtml(boss.name)} is defeated!</h2>
-        <p>${boss.reward ? `The whole family earned: <strong>🎁 ${escHtml(boss.reward)}</strong>` : "The whole family did it together!"}</p>
+        <p>${boss.reward ? `The whole family earned: <strong>${this._icon("gift")} ${escHtml(boss.reward)}</strong>` : "The whole family did it together!"}</p>
       `;
     }
 
@@ -778,8 +960,8 @@ class SkylightQuestCard extends HTMLElement {
       .map(({ p, week }) => `<span style="width:${(week * scale).toFixed(2)}%; background: var(${p.colorVar}, ${p.color});" title="${escHtml(p.name)}: ${week} ★"></span>`)
       .join("");
     const daysLeft = 7 - ((new Date().getDay() + 6) % 7);
-    const timing = boss.paused ? "🏖️ Paused" : daysLeft === 1 ? "⏳ Last day!" : `⏳ ${daysLeft} days left`;
-    const trophies = boss.trophies > 0 ? `<span title="Bosses defeated">🏆 ×${boss.trophies}</span>` : "";
+    const timing = boss.paused ? `${this._icon("rest")} Paused` : `${this._icon("sand")} ${daysLeft === 1 ? "Last day!" : `${daysLeft} days left`}`;
+    const trophies = boss.trophies > 0 ? `<span title="Bosses defeated">${this._icon("trophy")} ×${boss.trophies}</span>` : "";
 
     return `
       <section class="sq-boss ${boss.defeated ? "is-defeated" : ""} ${hit ? "is-hit" : ""}">
@@ -792,8 +974,8 @@ class SkylightQuestCard extends HTMLElement {
           </div>
           <div class="sq-boss-bar" role="progressbar" aria-label="Boss damage" aria-valuemin="0" aria-valuemax="${boss.hp}" aria-valuenow="${Math.min(boss.hp, boss.damage)}">${slices}</div>
           <div class="sq-boss-row">
-            <span>⚔️ <strong>${boss.damage}</strong> / ${boss.hp} ★ together this week</span>
-            <span class="sq-boss-reward">${boss.reward ? `🎁 ${escHtml(boss.reward)}` : "🎁 Pick a family reward in 🔧 Parents"}</span>
+            <span>${this._icon("e_swords")} <strong>${boss.damage}</strong> / ${boss.hp} ★ together this week</span>
+            <span class="sq-boss-reward">${this._icon("gift")} ${boss.reward ? escHtml(boss.reward) : "Pick a family reward in Parents"}</span>
           </div>
         </div>
       </section>
@@ -812,8 +994,9 @@ class SkylightQuestCard extends HTMLElement {
     const streak = num(`input_number.${key}_streak`, 0);
     const bestStreak = num(`input_number.${key}_best_streak`, 0);
     const activeToday = s[`input_boolean.${key}_active_today`]?.state === "on";
-    const owned = parseOwned(s[`input_text.${key}_owned`]?.state);
+    const owned = parseOwned(OWNED_FIELDS.map((f) => s[`input_text.${key}_${f}`]?.state || "").join(","));
     const equipped = parseEquipped(s[`input_text.${key}_equipped`]?.state);
+    equipped.b = equipped.b || PLAYERS.find((p) => p.key === key)?.body || "b";
     const roomRaw = s[`input_text.${key}_room`]?.state || "";
     const room =
       this._localRoom && this._localRoom.player === key
@@ -861,13 +1044,13 @@ class SkylightQuestCard extends HTMLElement {
 
   _getBadges(stats, maxWeek, unlockStreak) {
     const badges = [];
-    if (stats.lifetime > 0) badges.push({ icon: "🌱", label: "First Quest" });
-    if (stats.lifetime >= 100) badges.push({ icon: "⭐", label: "100 ★ Earned" });
-    if (stats.lifetime >= 500) badges.push({ icon: "🏆", label: "500 ★ Hero" });
-    if (stats.bestStreak >= 7) badges.push({ icon: "🔥", label: "7-Day Streak" });
-    if (stats.bestStreak >= unlockStreak) badges.push({ icon: "🏡", label: "Cottage Keeper" });
-    if (stats.bestStreak >= 30) badges.push({ icon: "💎", label: "30-Day Legend" });
-    if (stats.week > 0 && stats.week === maxWeek) badges.push({ icon: "👑", label: "Leading This Week" });
+    if (stats.lifetime > 0) badges.push({ icon: "sprout", label: "First Quest" });
+    if (stats.lifetime >= 100) badges.push({ icon: "e_star", label: "100 ★ Earned" });
+    if (stats.lifetime >= 500) badges.push({ icon: "trophy", label: "500 ★ Hero" });
+    if (stats.bestStreak >= 7) badges.push({ icon: "flame", label: "7-Day Streak" });
+    if (stats.bestStreak >= unlockStreak) badges.push({ icon: "cottage", label: "Cottage Keeper" });
+    if (stats.bestStreak >= 30) badges.push({ icon: "gem", label: "30-Day Legend" });
+    if (stats.week > 0 && stats.week === maxWeek) badges.push({ icon: "crown", label: "Leading This Week" });
     return badges;
   }
 
@@ -903,7 +1086,13 @@ class SkylightQuestCard extends HTMLElement {
 
   _art(file) {
     const base = String(this._config.asset_base || "/local/skylight-quest/art").replace(/\/+$/, "");
-    return `${base}/${file}`;
+    return `${base}/${file}?v=${ART_VERSION}`;
+  }
+
+  // A painted icon: i_<name>.png, or one of the e_ event pictures
+  _icon(name, label = "") {
+    const file = name.startsWith("e_") ? name : `i_${name}`;
+    return `<img class="sq-ico" src="${escHtml(this._art(`${file}.png`))}" alt="${escHtml(label)}"${label ? ` title="${escHtml(label)}"` : ""} draggable="false" />`;
   }
 
   // Painted textures used from the stylesheet. Resolved against the page, because
@@ -974,7 +1163,7 @@ class SkylightQuestCard extends HTMLElement {
     if (!pObj || !this._hass) return;
     const parsed = parseItemCostLabel(choreLabel);
     if (parsed.cost <= 0) {
-      this._showToast("Add bonus chores in 🔧 Parents → Quest Chores!", "muted");
+      this._showToast("Add bonus chores in Parents → Quest Chores!", "muted");
       return;
     }
     await this._hass.callService("script", "game_award_selected", {
@@ -1011,7 +1200,7 @@ class SkylightQuestCard extends HTMLElement {
       item_id: itemId,
     });
     const item = ITEM_BY_ID[itemId];
-    this._showToast(item ? `Equipped ${item.name}` : "Removed accessory", "emerald");
+    this._showToast(slot === "b" ? `${pObj.name} looks ready for adventure!` : item ? `Equipped ${item.name}` : "Removed accessory", "emerald");
   }
 
   async _redeemReward(rewardLabel) {
@@ -1019,7 +1208,7 @@ class SkylightQuestCard extends HTMLElement {
     if (!pObj || !this._hass) return;
     const parsed = parseItemCostLabel(rewardLabel);
     if (parsed.cost <= 0) {
-      this._showToast("Add rewards in 🔧 Parents → Quest Rewards!", "muted");
+      this._showToast("Add rewards in Parents → Quest Rewards!", "muted");
       return;
     }
     const stats = this._getPlayerStats(pObj.key);
@@ -1035,7 +1224,7 @@ class SkylightQuestCard extends HTMLElement {
   }
 
   _getSlotLimit(bestStreak, unlockStreak) {
-    if (bestStreak >= 30) return 99;
+    if (bestStreak >= 30) return MAX_DECOR;
     if (bestStreak >= 14) return 10;
     if (bestStreak >= unlockStreak) return 6;
     return 0;
@@ -1055,11 +1244,10 @@ class SkylightQuestCard extends HTMLElement {
       placed.splice(idx, 1);
     } else {
       if (placed.length >= limit) {
-        this._showToast(`Cottage holds ${limit} items (reach 14d/30d streak for more!)`, "warn");
+        this._showToast(`Cottage holds ${limit} items${limit < MAX_DECOR ? " (reach 14d/30d streak for more!)" : ""}`, "warn");
         return;
       }
-      const def = ITEM_BY_ID[itemId];
-      placed.push({ id: itemId, x: def.x, y: def.y });
+      placed.push(freeSpot(ITEM_BY_ID[itemId], placed));
     }
     await this._saveRoomLayout(pObj, placed, stats.room.lanternGlow);
   }
@@ -1070,14 +1258,19 @@ class SkylightQuestCard extends HTMLElement {
     const stats = this._getPlayerStats(key);
     const unlockStreak = this._getUnlockStreak();
     const limit = this._getSlotLimit(stats.bestStreak, unlockStreak);
-    const ownedDecor = DECOR.filter((d) => stats.owned.has(d.id)).slice(0, limit);
+    // Keep what is already in the room, then fill up with the rest
+    const inRoom = new Set(stats.room.placed.map((p) => p.id));
+    const ownedDecor = DECOR.filter((d) => stats.owned.has(d.id))
+      .sort((a, b) => inRoom.has(b.id) - inRoom.has(a.id))
+      .slice(0, limit);
     if (ownedDecor.length === 0) {
       this._showToast("Buy cottage decorations in the Shop first!", "muted");
       return;
     }
-    const placed = ownedDecor.map((d) => ({ id: d.id, x: d.x, y: d.y }));
+    const placed = [];
+    for (const d of ownedDecor) placed.push(freeSpot(d, placed));
     await this._saveRoomLayout(pObj, placed, stats.room.lanternGlow);
-    this._showToast("Cottage tidied to storybook defaults!", "emerald");
+    this._showToast("Cottage tidied up!", "emerald");
   }
 
   async _toggleLanternGlow() {
@@ -1123,19 +1316,46 @@ class SkylightQuestCard extends HTMLElement {
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
   }
 
-  _renderPaperDoll(equipped, sizeClass = "md", playerColor = "#fdbf6f") {
+  // The dressed hero as a stack of pictures. Everything is placed in the 320 x 420
+  // space the costumes are painted in, so it fits at any size.
+  _renderFigure(equipped, { pet = true } = {}) {
     const costume = ITEM_BY_ID[equipped.c] || ITEM_BY_ID.c_vil;
-    const hat = equipped.h ? ITEM_BY_ID[equipped.h] : null;
-    const gear = equipped.g ? ITEM_BY_ID[equipped.g] : null;
-    const pet = equipped.p ? ITEM_BY_ID[equipped.p] : null;
+    const girl = equipped.b === "g";
+    const layer = (file, cls = "", style = "", alt = "") =>
+      `<img class="${cls}" style="${style}" src="${escHtml(this._art(`${file}.png`))}" alt="${escHtml(alt)}" draggable="false" />`;
+    const worn = (id) => {
+      const [x, y, w] = FIT[id];
+      return layer(id, "sq-fig-worn", `left:${((x / 320) * 100).toFixed(2)}%; top:${((y / 420) * 100).toFixed(2)}%; width:${((w / 320) * 100).toFixed(2)}%;`, ITEM_BY_ID[id].name);
+    };
+    return `
+      <div class="sq-fig">
+        ${girl ? layer("head_g_back") : ""}
+        ${layer(costume.id, "", "", costume.name)}
+        ${equipped.g ? worn(equipped.g) : ""}
+        ${equipped.g && !GEAR_IN_FRONT.has(equipped.g) ? layer(costume.id, "sq-fig-hand") : ""}
+        ${layer(girl ? "head_g" : "head_b")}
+        ${equipped.h ? worn(equipped.h) : ""}
+        ${pet && equipped.p ? layer(equipped.p, "sq-fig-pet", "", ITEM_BY_ID[equipped.p].name) : ""}
+      </div>
+    `;
+  }
 
+  // Head and hat only, for round badges
+  _renderFace(equipped) {
+    return `<span class="sq-face ${equipped.h ? "has-hat" : ""}">${this._renderFigure({ ...equipped, g: "" }, { pet: false })}</span>`;
+  }
+
+  _renderThumb(item, body) {
+    return item.slot === "c"
+      ? this._renderFigure({ c: item.id, b: body })
+      : `<img src="${escHtml(this._art(`${item.id}.png`))}" alt="${escHtml(item.name)}" />`;
+  }
+
+  _renderPaperDoll(equipped, sizeClass = "md", playerColor = "#fdbf6f") {
     return `
       <div class="sq-doll sq-doll-${sizeClass}" style="--player-color: ${escHtml(playerColor)};">
         <div class="sq-doll-aura"></div>
-        ${pet ? `<img class="sq-doll-pet" src="${escHtml(this._art(`${pet.id}.png`))}" alt="${escHtml(pet.name)}" />` : ""}
-        <img class="sq-doll-body" src="${escHtml(this._art(`${costume.id}.png`))}" alt="${escHtml(costume.name)}" />
-        ${hat ? `<img class="sq-doll-hat" style="top:${costume.hatTop}%; left:${costume.hatLeft}%; width:${costume.hatWidth}%;" src="${escHtml(this._art(`${hat.id}.png`))}" alt="${escHtml(hat.name)}" />` : ""}
-        ${gear ? `<img class="sq-doll-gear" src="${escHtml(this._art(`${gear.id}.png`))}" alt="${escHtml(gear.name)}" />` : ""}
+        ${this._renderFigure(equipped)}
       </div>
     `;
   }
@@ -1162,35 +1382,35 @@ class SkylightQuestCard extends HTMLElement {
     let navBtns = "";
     if (mode === "landscape") {
       navBtns = `
-        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.calendar_path)}">📅 Calendar</button>
-        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.home_path)}">🏠 Home</button>
-        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.parents_hash)}">🔧 Parents</button>
+        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.calendar_path)}">${this._icon("cal")} Calendar</button>
+        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.home_path)}">${this._icon("home")} Home</button>
+        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.parents_hash)}">${this._icon("tool")} Parents</button>
       `;
     } else if (isHalf) {
       navBtns = `
-        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.fullscreen_path)}">⛶ Full</button>
-        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.parents_hash)}">🔧</button>
+        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.fullscreen_path)}">${this._icon("full")} Full</button>
+        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.parents_hash)}" title="Parents" aria-label="Parents">${this._icon("tool")}</button>
       `;
     } else if (isPortrait) {
       navBtns = `
-        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.split_path)}">◫ Split View</button>
-        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.parents_hash)}">🔧 Parents</button>
+        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.split_path)}">${this._icon("split")} Split View</button>
+        <button class="sq-nav-btn" data-action="nav" data-target="${escHtml(this._config.parents_hash)}">${this._icon("tool")} Parents</button>
       `;
     }
 
     const cottageLocked = activeStats.bestStreak < unlockStreak;
     const tabs = [
-      { id: "quest",   icon: "🗺️", label: "Quest" },
-      { id: "hero",    icon: "🧙", label: "Hero" },
-      { id: "shop",    icon: "🛍️", label: "Shop" },
-      { id: "cottage", icon: cottageLocked ? "🔒" : "🏡", label: "Cottage" },
+      { id: "quest",   icon: "map", label: "Quest" },
+      { id: "hero",    icon: "hero", label: "Hero" },
+      { id: "shop",    icon: "bag", label: "Shop" },
+      { id: "cottage", icon: cottageLocked ? "lock" : "cottage", label: "Cottage" },
     ];
 
     const tabsHtml = tabs
       .map(
         (t) => `
       <button class="sq-tab ${this._tab === t.id ? "is-active" : ""}" data-action="set-tab" data-tab="${t.id}">
-        <span>${t.icon}</span><span>${t.label}</span>
+        ${this._icon(t.icon)}<span>${t.label}</span>
       </button>
     `
       )
@@ -1200,7 +1420,7 @@ class SkylightQuestCard extends HTMLElement {
       <header class="sq-header">
         <div class="sq-header-row1">
           <div class="sq-brand">
-            <span class="sq-brand-star">✦</span>
+            ${this._icon("sparkle")}
             <span class="sq-brand-title">Family Quest</span>
           </div>
           <div class="sq-roster">${rosterHtml}</div>
@@ -1210,7 +1430,7 @@ class SkylightQuestCard extends HTMLElement {
               <span>${activeStats.points}</span>
             </div>
             <div class="sq-meta-pill" title="Level & Current Streak">
-              Lv ${activeStats.level} · 🔥 ${activeStats.streak}d
+              Lv ${activeStats.level} · ${this._icon("flame")} ${activeStats.streak}d
             </div>
             <div class="sq-nav-group">${navBtns}</div>
           </div>
@@ -1277,16 +1497,13 @@ class SkylightQuestCard extends HTMLElement {
           dy = Math.sin(angle) * radY;
         }
         const isSel = p.key === activePlayer.key;
-        const costume = ITEM_BY_ID[st.equipped.c] || ITEM_BY_ID.c_vil;
-        const hat = st.equipped.h ? ITEM_BY_ID[st.equipped.h] : null;
         tokensHtml.push(`
           <button class="sq-map-token ${isSel ? "is-selected" : ""}"
                   data-action="select-player" data-player="${p.key}"
                   style="left:${(bx + dx).toFixed(2)}%; top:${(by + dy).toFixed(2)}%; --p-col: var(${p.colorVar}, ${p.color});"
                   title="${escHtml(p.name)}: ${st.doneTasks}/${st.totalTasks} tasks (Step ${st.step}/10)">
             <span class="sq-token-ring">
-              <img class="sq-token-img" src="${escHtml(this._art(`${costume.id}.png`))}" alt="${escHtml(p.name)}" />
-              ${hat ? `<img class="sq-token-hat" src="${escHtml(this._art(`${hat.id}.png`))}" alt="" />` : ""}
+              ${this._renderFace(st.equipped)}
             </span>
             <span class="sq-token-tag">${escHtml(p.name)}</span>
           </button>
@@ -1322,11 +1539,11 @@ class SkylightQuestCard extends HTMLElement {
           ${tokensHtml.join("")}
           <div class="sq-map-top">
             <div class="sq-map-hud">
-              <span class="sq-hud-place">📍 ${escHtml(landmarkName)}</span>
+              <span class="sq-hud-place">${this._icon("pin")} ${escHtml(landmarkName)}</span>
               <span class="sq-hud-sep">·</span>
               <span>Step ${activeStats.step}/10</span>
             </div>
-            ${wxLook ? `<span class="sq-map-chip">${wxLook.icon} ${wxLook.label}${Number.isFinite(temp) ? ` ${Math.round(temp)}°` : ""}</span>` : ""}
+            ${wxLook ? `<span class="sq-map-chip">${this._icon(wxLook.icon)} ${wxLook.label}${Number.isFinite(temp) ? ` ${Math.round(temp)}°` : ""}</span>` : ""}
             ${chips}
           </div>
         </div>
@@ -1373,7 +1590,7 @@ class SkylightQuestCard extends HTMLElement {
           <select class="sq-select" data-action="select-chore" aria-label="Bonus chore">
             ${chores.map((c) => `<option value="${escHtml(c)}" ${c === selectedChore ? "selected" : ""}>${escHtml(c)}</option>`).join("")}
           </select>
-          <button class="sq-btn-primary" data-action="claim-chore">✅ Bonus</button>
+          <button class="sq-btn-primary" data-action="claim-chore">${this._icon("tick")} Bonus</button>
         </div>
       </div>
     `;
@@ -1387,19 +1604,18 @@ class SkylightQuestCard extends HTMLElement {
 
     const rowsHtml = rows
       .map(({ p, st }, idx) => {
-        const costume = ITEM_BY_ID[st.equipped.c] || ITEM_BY_ID.c_vil;
         const badges = this._getBadges(st, maxWeek, unlockStreak)
           .slice(0, 4)
-          .map((b) => b.icon)
+          .map((b) => this._icon(b.icon, b.label))
           .join("");
         const isSel = p.key === this._selectedPlayer;
         return `
           <button class="sq-lb-row ${isSel ? "is-selected" : ""}" data-action="select-player" data-player="${p.key}">
-            <span class="sq-lb-rank">${idx === 0 && st.week > 0 ? "👑" : idx + 1}</span>
-            <img class="sq-lb-ava" src="${escHtml(this._art(`${costume.id}.png`))}" alt="" />
+            <span class="sq-lb-rank">${idx === 0 && st.week > 0 ? this._icon("crown") : idx + 1}</span>
+            <span class="sq-lb-ava" style="--p-col: var(${p.colorVar}, ${p.color});">${this._renderFace(st.equipped)}</span>
             <span class="sq-lb-info">
               <span class="sq-lb-name" style="color: var(${p.colorVar}, ${p.color});">${escHtml(p.name)}</span>
-              <span class="sq-lb-sub">Lv ${st.level} · 🔥${st.streak}d · ${st.doneTasks}/${st.totalTasks} today ${badges}</span>
+              <span class="sq-lb-sub">Lv ${st.level} · ${this._icon("flame")}${st.streak}d · ${st.doneTasks}/${st.totalTasks} today ${badges}</span>
             </span>
             <span class="sq-lb-pts" title="Stars earned this week">★ ${st.week}</span>
           </button>
@@ -1410,7 +1626,7 @@ class SkylightQuestCard extends HTMLElement {
     return `
       <div class="sq-panel-card sq-lb-card">
         <div class="sq-panel-head">
-          <div class="sq-panel-title">🏆 This Week's Stars</div>
+          <div class="sq-panel-title">${this._icon("trophy")} This Week's Stars</div>
           <span class="sq-count-badge">Resets Monday</span>
         </div>
         <div class="sq-lb-list">${rowsHtml}</div>
@@ -1430,8 +1646,8 @@ class SkylightQuestCard extends HTMLElement {
           <div class="sq-quest-left">${mapHtml}</div>
           <div class="sq-quest-right">
             <div class="sq-subswitch">
-              <button class="sq-subbtn ${this._questPanel === "tasks" ? "is-active" : ""}" data-action="set-qpanel" data-qpanel="tasks">✅ Today's Tasks</button>
-              <button class="sq-subbtn ${this._questPanel === "leaderboard" ? "is-active" : ""}" data-action="set-qpanel" data-qpanel="leaderboard">🏆 Leaderboard</button>
+              <button class="sq-subbtn ${this._questPanel === "tasks" ? "is-active" : ""}" data-action="set-qpanel" data-qpanel="tasks">${this._icon("tick")} Today's Tasks</button>
+              <button class="sq-subbtn ${this._questPanel === "leaderboard" ? "is-active" : ""}" data-action="set-qpanel" data-qpanel="leaderboard">${this._icon("trophy")} Leaderboard</button>
             </div>
             ${this._questPanel === "tasks" ? tasksHtml : lbHtml}
           </div>
@@ -1466,13 +1682,7 @@ class SkylightQuestCard extends HTMLElement {
   _renderHeroTab(activePlayer, activeStats, unlockStreak) {
     const maxWeek = this._getMaxWeek();
     const badges = this._getBadges(activeStats, maxWeek, unlockStreak);
-    const slotGroups = {
-      c: { title: "Costumes", items: COSTUMES },
-      h: { title: "Hats & Crowns", items: HATS },
-      g: { title: "Chore Gear", items: GEAR },
-      p: { title: "Companions", items: COMPANIONS },
-    };
-    const curGroup = slotGroups[this._heroSlot] || slotGroups.c;
+    const curGroup = SHOP_CATS.find((c) => c.id === this._heroSlot) || SHOP_CATS[0];
     const equippedId = activeStats.equipped[this._heroSlot] || "";
 
     const cardsHtml = curGroup.items
@@ -1482,7 +1692,7 @@ class SkylightQuestCard extends HTMLElement {
         return `
           <div class="sq-item-card ${isEq ? "is-equipped" : ""} ${!owned ? "is-locked" : ""}">
             <div class="sq-item-thumb">
-              <img src="${escHtml(this._art(`${it.id}.png`))}" alt="${escHtml(it.name)}" />
+              ${this._renderThumb(it, activeStats.equipped.b)}
             </div>
             <div class="sq-item-name">${escHtml(it.name)}</div>
             ${
@@ -1491,7 +1701,7 @@ class SkylightQuestCard extends HTMLElement {
                     ${isEq ? (it.slot === "c" ? "Equipped" : "Unequip") : "Equip"}
                    </button>`
                 : `<button class="sq-btn-sm is-shop" data-action="goto-shop-item" data-id="${it.id}">
-                    🔒 ${it.cost} ★
+                    ${this._icon("lock")} ${it.cost} ★
                    </button>`
             }
           </div>
@@ -1503,6 +1713,14 @@ class SkylightQuestCard extends HTMLElement {
       <div class="sq-split-grid">
         <div class="sq-stage-panel">
           ${this._renderPaperDoll(activeStats.equipped, "lg", `var(${activePlayer.colorVar}, ${activePlayer.color})`)}
+          <div class="sq-body-pick" role="group" aria-label="Hero">
+            ${[["b", "Boy"], ["g", "Girl"]]
+              .map(([id, label]) => `
+              <button class="${activeStats.equipped.b === id ? "is-active" : ""}" data-action="equip" data-slot="b" data-id="${id}" title="${label}" aria-label="${label}" aria-pressed="${activeStats.equipped.b === id}">
+                ${this._renderFace({ ...activeStats.equipped, b: id, h: "" })}
+              </button>`)
+              .join("")}
+          </div>
           <div class="sq-hero-stats">
             <div class="sq-hero-name" style="color: var(${activePlayer.colorVar}, ${activePlayer.color});">${escHtml(activePlayer.name)} · Level ${activeStats.level}</div>
             <div class="sq-xp-row">
@@ -1511,20 +1729,19 @@ class SkylightQuestCard extends HTMLElement {
             </div>
             <div class="sq-prog-bar"><div class="sq-prog-fill" style="width:${activeStats.xpPct}%; background: #f5b700;"></div></div>
             <div class="sq-streak-line">
-              <span>🔥 Current Streak: <strong>${activeStats.streak}d</strong></span>
-              <span>🏅 Best Streak: <strong>${activeStats.bestStreak}d</strong></span>
+              <span>${this._icon("flame")} Current Streak: <strong>${activeStats.streak}d</strong></span>
+              <span>${this._icon("medal")} Best Streak: <strong>${activeStats.bestStreak}d</strong></span>
             </div>
             <div class="sq-badge-row">
-              ${badges.length ? badges.map((b) => `<span class="sq-badge-chip">${b.icon} ${escHtml(b.label)}</span>`).join("") : `<span class="sq-empty-note">Complete today's first task to earn 🌱 First Quest!</span>`}
+              ${badges.length ? badges.map((b) => `<span class="sq-badge-chip">${this._icon(b.icon)} ${escHtml(b.label)}</span>`).join("") : `<span class="sq-empty-note">Complete today's first task to earn ${this._icon("sprout")} First Quest!</span>`}
             </div>
           </div>
         </div>
         <div class="sq-wardrobe-panel">
           <div class="sq-subswitch">
-            <button class="sq-subbtn ${this._heroSlot === "c" ? "is-active" : ""}" data-action="set-hslot" data-slot="c">👕 Costumes</button>
-            <button class="sq-subbtn ${this._heroSlot === "h" ? "is-active" : ""}" data-action="set-hslot" data-slot="h">🎩 Hats</button>
-            <button class="sq-subbtn ${this._heroSlot === "g" ? "is-active" : ""}" data-action="set-hslot" data-slot="g">🧹 Gear</button>
-            <button class="sq-subbtn ${this._heroSlot === "p" ? "is-active" : ""}" data-action="set-hslot" data-slot="p">🐾 Pets</button>
+            ${SHOP_CATS.slice(0, 4)
+              .map((c) => `<button class="sq-subbtn ${this._heroSlot === c.id ? "is-active" : ""}" data-action="set-hslot" data-slot="${c.id}">${this._icon(c.icon)} ${c.label}</button>`)
+              .join("")}
           </div>
           <div class="sq-item-grid">${cardsHtml}</div>
         </div>
@@ -1533,14 +1750,7 @@ class SkylightQuestCard extends HTMLElement {
   }
 
   _renderShopTab(activePlayer, activeStats, unlockStreak) {
-    const catItems =
-      this._shopCat === "costumes"
-        ? COSTUMES
-        : this._shopCat === "accessories"
-        ? [...HATS, ...GEAR, ...COMPANIONS]
-        : this._shopCat === "decor"
-        ? DECOR
-        : [];
+    const catItems = SHOP_CATS.find((c) => c.id === this._shopCat).items;
 
     // Live Try-On state
     let previewItem = ITEM_BY_ID[this._previewItemId] || null;
@@ -1557,10 +1767,10 @@ class SkylightQuestCard extends HTMLElement {
     const cottageUnlocked = activeStats.bestStreak >= unlockStreak;
 
     let previewStageHtml = "";
-    if (this._shopCat === "rewards") {
+    if (this._shopCat === "r") {
       previewStageHtml = `
         <div class="sq-reward-hero">
-          <div class="sq-reward-emblem">🎁</div>
+          <div class="sq-reward-emblem">${this._icon("gift")}</div>
           <h3>Family Reward Shop</h3>
           <p>Spend <strong>${escHtml(activePlayer.name)}</strong>'s ★ points on real-world family treats & perks!</p>
           <div class="sq-shop-bal">Balance: <strong>★ ${activeStats.points}</strong></div>
@@ -1574,7 +1784,7 @@ class SkylightQuestCard extends HTMLElement {
       if (!owned) {
         actionBtn = `<button class="sq-btn-primary ${!canAfford ? "is-disabled" : ""}" data-action="buy-item" data-id="${previewItem.id}">Buy for ${previewItem.cost} ★</button>`;
       } else if (isDecorPreview) {
-        actionBtn = `<button class="sq-btn-primary" data-action="set-tab" data-tab="cottage">${cottageUnlocked ? "🏡 Place in Cottage" : `🔒 Unlocks at ${unlockStreak}d Streak`}</button>`;
+        actionBtn = `<button class="sq-btn-primary" data-action="set-tab" data-tab="cottage">${cottageUnlocked ? `${this._icon("cottage")} Place in Cottage` : `${this._icon("lock")} Unlocks at ${unlockStreak}d Streak`}</button>`;
       } else {
         actionBtn = `<button class="sq-btn-primary" data-action="equip" data-slot="${previewItem.slot}" data-id="${isEq && previewItem.slot !== "c" ? "" : previewItem.id}">${isEq ? "✓ Equipped" : "Equip Now"}</button>`;
       }
@@ -1600,7 +1810,7 @@ class SkylightQuestCard extends HTMLElement {
     }
 
     let gridHtml = "";
-    if (this._shopCat === "rewards") {
+    if (this._shopCat === "r") {
       const rewards = this._hass?.states["input_select.game_reward"]?.attributes?.options || [];
       gridHtml = `
         <div class="sq-rewards-list">
@@ -1612,7 +1822,7 @@ class SkylightQuestCard extends HTMLElement {
               return `
                 <div class="sq-reward-row">
                   <div class="sq-reward-info">
-                    <div class="sq-reward-name">🎁 ${escHtml(parsed.name)}</div>
+                    <div class="sq-reward-name">${this._icon("gift")} ${escHtml(parsed.name)}</div>
                     <div class="sq-reward-cost">${valid ? `${parsed.cost} ★` : "Parent setup needed"}</div>
                   </div>
                   ${
@@ -1634,13 +1844,11 @@ class SkylightQuestCard extends HTMLElement {
               const owned = activeStats.owned.has(it.id);
               const isPrev = previewItem && previewItem.id === it.id;
               const afford = activeStats.points >= it.cost;
-              const slotTag = it.slot === "h" ? "Hat" : it.slot === "g" ? "Gear" : it.slot === "p" ? "Pet" : "";
               return `
                 <div class="sq-item-card ${isPrev ? "is-previewing" : ""} ${owned ? "is-owned" : ""}"
                      data-action="preview-item" data-id="${it.id}">
-                  ${slotTag ? `<span class="sq-slot-tag">${slotTag}</span>` : ""}
                   <div class="sq-item-thumb">
-                    <img src="${escHtml(this._art(`${it.id}.png`))}" alt="${escHtml(it.name)}" />
+                    ${this._renderThumb(it, activeStats.equipped.b)}
                   </div>
                   <div class="sq-item-name">${escHtml(it.name)}</div>
                   ${
@@ -1661,12 +1869,9 @@ class SkylightQuestCard extends HTMLElement {
         <div class="sq-stage-panel sq-shop-preview">${previewStageHtml}</div>
         <div class="sq-wardrobe-panel">
           <div class="sq-subswitch">
-            <button class="sq-subbtn ${this._shopCat === "costumes" ? "is-active" : ""}" data-action="set-shopcat" data-cat="costumes">👕 Costumes</button>
-            <button class="sq-subbtn ${this._shopCat === "accessories" ? "is-active" : ""}" data-action="set-shopcat" data-cat="accessories">🎩 Accessories</button>
-            <button class="sq-subbtn ${this._shopCat === "decor" ? "is-active" : ""}" data-action="set-shopcat" data-cat="decor">🛋️ Decor</button>
-            <button class="sq-subbtn ${this._shopCat === "rewards" ? "is-active" : ""}" data-action="set-shopcat" data-cat="rewards">🎁 Rewards</button>
+            ${SHOP_CATS.map((c) => `<button class="sq-subbtn ${this._shopCat === c.id ? "is-active" : ""}" data-action="set-shopcat" data-cat="${c.id}">${this._icon(c.icon)} ${c.label}</button>`).join("")}
           </div>
-          ${this._shopCat === "decor" && !cottageUnlocked ? `<div class="sq-cottage-banner">🔒 ${escHtml(activePlayer.name)}'s Cottage unlocks at a <strong>${unlockStreak}-day</strong> best streak (currently ${activeStats.bestStreak}d) — items bought now stay saved!</div>` : ""}
+          ${this._shopCat === "d" && !cottageUnlocked ? `<div class="sq-cottage-banner">${this._icon("lock")} ${escHtml(activePlayer.name)}'s Cottage unlocks at a <strong>${unlockStreak}-day</strong> best streak (currently ${activeStats.bestStreak}d) — items bought now stay saved!</div>` : ""}
           ${gridHtml}
         </div>
       </div>
@@ -1681,7 +1886,7 @@ class SkylightQuestCard extends HTMLElement {
         .map(
           (day) => `
           <div class="sq-streak-stone ${activeStats.bestStreak >= day ? "is-lit" : ""}">
-            <span>${activeStats.bestStreak >= day ? "🔥" : day}</span>
+            <span>${activeStats.bestStreak >= day ? this._icon("flame") : day}</span>
           </div>
         `
         )
@@ -1693,16 +1898,16 @@ class SkylightQuestCard extends HTMLElement {
             <img class="sq-cottage-bg" src="${escHtml(this._art("cottage-locked.jpg"))}" alt="Storybook Cottage Exterior" />
             <div class="sq-locked-overlay">
               <div class="sq-locked-card">
-                <div class="sq-locked-title">🔒 ${escHtml(activePlayer.name)}'s Cozy Cottage</div>
+                <div class="sq-locked-title">${this._icon("lock")} ${escHtml(activePlayer.name)}'s Cozy Cottage</div>
                 <p>Reach a <strong>${unlockStreak}-day best streak</strong> to unlock the cottage key and decorate inside!</p>
                 <div class="sq-streak-meter">${stones}</div>
                 <div class="sq-streak-progress-text">Best Streak: <strong>${activeStats.bestStreak} / ${unlockStreak} days</strong> (Current: ${activeStats.streak}d)</div>
                 <div class="sq-tier-pills">
-                  <span>🏡 ${unlockStreak}d: 6 Decor Slots</span>
-                  <span>🏮 14d: 10 Slots + Evening Glow</span>
-                  <span>👑 30d: Unlimited</span>
+                  <span>${this._icon("cottage")} ${unlockStreak}d: 6 Decor Slots</span>
+                  <span>${this._icon("lantern")} 14d: 10 Slots + Evening Glow</span>
+                  <span>${this._icon("crown")} 30d: 20 Slots</span>
                 </div>
-                <button class="sq-btn-primary" data-action="goto-decor-shop">🛍️ Preview Cottage Decor</button>
+                <button class="sq-btn-primary" data-action="goto-decor-shop">${this._icon("bag")} Preview Cottage Decor</button>
               </div>
             </div>
           </div>
@@ -1715,8 +1920,11 @@ class SkylightQuestCard extends HTMLElement {
     const placedIds = new Set(placed.map((p) => p.id));
     const ownedDecor = DECOR.filter((d) => activeStats.owned.has(d.id));
 
-    // Render placed decor sorted by z-depth
-    const sortedPlaced = [...placed].sort((a, b) => (ITEM_BY_ID[a.id]?.z || 3) - (ITEM_BY_ID[b.id]?.z || 3));
+    // Rugs, wall, floor (what stands nearer covers what is behind it), then hanging things.
+    // The hero stands at z-index 4, feet at 88%.
+    const bottom = (p) => p.y + (ITEM_BY_ID[p.id].w * 8) / 9;
+    const depth = (p) => ({ w: 1, r: 2, h: 6 })[ITEM_BY_ID[p.id].zone] || (bottom(p) < 88 ? 3 : 5);
+    const sortedPlaced = [...placed].sort((a, b) => depth(a) - depth(b) || bottom(a) - bottom(b));
     const decorEls = sortedPlaced
       .map((p) => {
         const def = ITEM_BY_ID[p.id];
@@ -1725,7 +1933,7 @@ class SkylightQuestCard extends HTMLElement {
         return `
           <div class="sq-room-item ${isDragging ? "is-dragging" : ""}"
                data-drag-id="${p.id}"
-               style="left:${p.x}%; top:${p.y}%; width:${def.w}%; z-index:${def.z};"
+               style="left:${p.x}%; top:${p.y}%; width:${def.w}%; z-index:${depth(p)};"
                title="Drag to move ${escHtml(def.name)}">
             <img src="${escHtml(this._art(`${def.id}.png`))}" alt="${escHtml(def.name)}" draggable="false" />
           </div>
@@ -1733,10 +1941,6 @@ class SkylightQuestCard extends HTMLElement {
       })
       .join("");
 
-    // Dressed hero standing inside the cottage
-    const costume = ITEM_BY_ID[activeStats.equipped.c] || ITEM_BY_ID.c_vil;
-    const hat = activeStats.equipped.h ? ITEM_BY_ID[activeStats.equipped.h] : null;
-    const pet = activeStats.equipped.p ? ITEM_BY_ID[activeStats.equipped.p] : null;
 
     const trayHtml =
       ownedDecor.length > 0
@@ -1762,19 +1966,17 @@ class SkylightQuestCard extends HTMLElement {
             ${activeStats.room.lanternGlow ? `<div class="sq-evening-glow"></div>` : ""}
             ${decorEls}
             <div class="sq-room-hero" style="left:52%; top:73%; z-index:4;">
-              ${pet ? `<img class="sq-room-pet" src="${escHtml(this._art(`${pet.id}.png`))}" alt="" draggable="false" />` : ""}
-              <img class="sq-room-body" src="${escHtml(this._art(`${costume.id}.png`))}" alt="${escHtml(activePlayer.name)}" draggable="false" />
-              ${hat ? `<img class="sq-room-hat" style="top:${costume.hatTop}%; left:${costume.hatLeft}%; width:${costume.hatWidth}%;" src="${escHtml(this._art(`${hat.id}.png`))}" alt="" draggable="false" />` : ""}
+              ${this._renderFigure(activeStats.equipped)}
             </div>
-            <div class="sq-room-hint">✋ Drag furniture anywhere to arrange · ${placed.length}/${limit >= 99 ? "∞" : limit} placed</div>
+            <div class="sq-room-hint">${this._icon("hand")} Drag furniture anywhere to arrange · ${placed.length}/${limit} placed</div>
           </div>
         </div>
         <div class="sq-cottage-tray-col">
           <div class="sq-panel-head">
-            <div class="sq-panel-title">🏡 ${escHtml(activePlayer.name)}'s Decor</div>
+            <div class="sq-panel-title">${this._icon("cottage")} ${escHtml(activePlayer.name)}'s Decor</div>
             <div class="sq-tray-actions">
-              ${activeStats.bestStreak >= 14 ? `<button class="sq-btn-sm ${activeStats.room.lanternGlow ? "is-active" : ""}" data-action="toggle-glow">🏮 Glow</button>` : ""}
-              <button class="sq-btn-sm" data-action="auto-tidy">✨ Auto-Tidy</button>
+              ${activeStats.bestStreak >= 14 ? `<button class="sq-btn-sm ${activeStats.room.lanternGlow ? "is-active" : ""}" data-action="toggle-glow">${this._icon("lantern")} Glow</button>` : ""}
+              <button class="sq-btn-sm" data-action="auto-tidy">${this._icon("sparkle")} Auto-Tidy</button>
               <button class="sq-btn-sm is-shop" data-action="goto-decor-shop">+ Shop</button>
             </div>
           </div>
@@ -1804,6 +2006,10 @@ class SkylightQuestCard extends HTMLElement {
       this.shadowRoot.innerHTML = `<style>${STYLES}</style><div class="sq-mount"></div><div class="sq-celebrate-slot"></div>`;
       this.shadowRoot.addEventListener("pointerdown", () => this._unlockAudio());
     }
+    const view = `${this._tab}/${this._heroSlot}/${this._shopCat}`;
+    const lists = ".sq-item-grid, .sq-tray-grid, .sq-wardrobe-panel";
+    const scrolls = view === this._lastView ? [...this.shadowRoot.querySelectorAll(lists)].map((el) => el.scrollTop) : [];
+    this._lastView = view;
     this.shadowRoot.querySelector(".sq-mount").innerHTML = `
       <ha-card class="sq-card">
         <div class="sq-root" data-mode="${escHtml(mode)}" style="${heightStyle}${this._artVars()}">
@@ -1813,6 +2019,8 @@ class SkylightQuestCard extends HTMLElement {
         </div>
       </ha-card>
     `;
+
+    this.shadowRoot.querySelectorAll(lists).forEach((el, i) => (el.scrollTop = scrolls[i] || 0));
 
     this._renderToastOnly();
     this._bindEvents();
@@ -1860,12 +2068,12 @@ class SkylightQuestCard extends HTMLElement {
         } else if (action === "goto-shop-item") {
           const id = el.getAttribute("data-id");
           this._tab = "shop";
-          this._shopCat = id.startsWith("c_") ? "costumes" : id.startsWith("d_") ? "decor" : "accessories";
+          this._shopCat = id[0];
           this._previewItemId = id;
           this._render();
         } else if (action === "goto-decor-shop") {
           this._tab = "shop";
-          this._shopCat = "decor";
+          this._shopCat = "d";
           this._previewItemId = "";
           this._render();
         } else if (action === "toggle-task") {
@@ -2048,11 +2256,6 @@ const STYLES = `
     font-weight: 700;
     letter-spacing: 0.01em;
     padding-right: 4px;
-  }
-
-  .sq-brand-star {
-    color: var(--crimson);
-    font-size: 1.1em;
   }
 
   .sq-roster {
@@ -2341,21 +2544,6 @@ const STYLES = `
     height: 30px;
   }
 
-  .sq-token-img {
-    width: 105%;
-    height: 125%;
-    object-fit: contain;
-    object-position: center top;
-  }
-  .sq-token-hat {
-    position: absolute;
-    top: -3px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 68%;
-    pointer-events: none;
-  }
-
   .sq-token-tag {
     margin-top: 1px;
     background: rgba(255, 250, 240, 0.94);
@@ -2481,7 +2669,7 @@ const STYLES = `
   }
   .sq-map-stage.is-portrait .sq-sign { width: 27%; }
   .sq-sign-icon { width: 29px; height: 29px; object-fit: contain; flex: 0 0 auto; }
-  .sq-map-chip img { width: 20px; height: 20px; margin: -3px 0; object-fit: contain; }
+  .sq-map-chip img:not(.sq-ico) { width: 20px; height: 20px; margin: -3px 0; object-fit: contain; }
   .sq-sign-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
   .sq-sign-time { display: flex; align-items: center; gap: 3px; font-size: 0.78em; font-weight: 700; white-space: nowrap; }
   .sq-sign-time i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); }
@@ -2740,9 +2928,13 @@ const STYLES = `
     font-weight: 700;
   }
   .sq-lb-ava {
-    width: 28px;
-    height: 36px;
-    object-fit: contain;
+    position: relative;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--p-col);
   }
   .sq-lb-info {
     flex: 1 1 auto;
@@ -2882,6 +3074,9 @@ const STYLES = `
     justify-content: center;
   }
   .sq-doll-md { width: 175px; height: 200px; }
+  .sq-root[data-mode="landscape"] .sq-doll-lg { width: 340px; height: 390px; }
+  .sq-root[data-mode="landscape"] .sq-doll-md { width: 280px; height: 330px; }
+  .sq-root[data-mode="portrait"] .sq-doll { width: 260px; height: 300px; }
   .sq-root[data-mode="portrait-half"] .sq-doll-lg { width: 165px; height: 190px; }
   .sq-root[data-mode="portrait-half"] .sq-doll-md { width: 136px; height: 158px; }
 
@@ -2892,42 +3087,49 @@ const STYLES = `
     background: radial-gradient(circle, var(--player-color) 0%, rgba(255, 255, 255, 0) 72%);
     opacity: 0.45;
   }
-  .sq-doll-body {
+  .sq-doll .sq-fig { height: 79%; }
+
+  /* The hero: pictures stacked in one 320 x 420 frame. Hats and gear may stick out. */
+  .sq-fig {
     position: relative;
-    height: 82%;
-    width: auto;
-    object-fit: contain;
-    z-index: 2;
+    aspect-ratio: 320 / 420;
+    flex: 0 0 auto;
+    pointer-events: none;
   }
-  .sq-doll-hat {
+  .sq-fig img {
     position: absolute;
-    transform: translateX(-50%);
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    max-height: none;
     height: auto;
-    max-height: 36%;
-    object-fit: contain;
-    z-index: 4;
-    pointer-events: none;
   }
-  .sq-doll-gear {
-    position: absolute;
-    left: 2%;
-    bottom: 16%;
-    width: 34%;
-    height: 34%;
-    object-fit: contain;
-    z-index: 3;
-    pointer-events: none;
+  .sq-fig .sq-fig-hand { clip-path: ellipse(6.6% 5.7% at 25.3% 68.6%); }
+  .sq-fig .sq-fig-pet { left: 78%; top: auto; bottom: 0; width: 44%; }
+
+  .sq-face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
+  .sq-face .sq-fig { position: absolute; width: 200%; left: -50%; top: -2%; }
+  .sq-face.has-hat .sq-fig { width: 150%; left: -25%; top: 22%; }
+
+  .sq-body-pick { display: flex; gap: 8px; }
+  .sq-body-pick button {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2.5px solid rgba(42, 36, 32, 0.4);
+    background: var(--parchment);
+    cursor: pointer;
   }
-  .sq-doll-pet {
-    position: absolute;
-    right: 0;
-    bottom: 4%;
-    width: 36%;
-    height: 36%;
-    object-fit: contain;
-    z-index: 3;
-    pointer-events: none;
-  }
+  .sq-body-pick button.is-active { border-color: var(--ink); background: var(--gold); box-shadow: 0 0 0 2.5px var(--gold); }
+
+  .sq-ico { width: 1.45em; height: 1.45em; object-fit: contain; vertical-align: -0.36em; margin: -0.2em 0; }
+  .sq-nav-btn .sq-ico { filter: drop-shadow(0 0 1px #fffaf0) drop-shadow(0 0 1px #fffaf0); }
+  .sq-tab .sq-ico { width: 1.7em; height: 1.7em; }
+  .sq-brand .sq-ico { width: 1.3em; height: 1.3em; }
+  .sq-reward-emblem .sq-ico { width: 72px; height: 72px; }
 
   .sq-hero-stats {
     width: 100%;
@@ -2995,21 +3197,9 @@ const STYLES = `
   }
   .sq-item-card.is-locked { opacity: 0.88; }
 
-  .sq-slot-tag {
-    position: absolute;
-    top: 5px;
-    right: 6px;
-    font-size: 0.68em;
-    font-weight: 700;
-    background: var(--parchment);
-    border: 1px solid var(--ink);
-    border-radius: 6px;
-    padding: 0 4px;
-  }
-
   .sq-item-thumb {
-    width: 78px;
-    height: 78px;
+    width: 108px;
+    height: 108px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3018,7 +3208,8 @@ const STYLES = `
     width: 60px;
     height: 60px;
   }
-  .sq-item-thumb img {
+  .sq-item-thumb .sq-fig { height: 100%; }
+  .sq-item-thumb > img {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
@@ -3266,26 +3457,6 @@ const STYLES = `
     aspect-ratio: 320 / 420;
     pointer-events: none;
   }
-  .sq-room-body {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  .sq-room-hat {
-    position: absolute;
-    transform: translateX(-50%);
-    height: auto;
-    object-fit: contain;
-  }
-  .sq-room-pet {
-    position: absolute;
-    right: -46%;
-    bottom: 2%;
-    width: 56%;
-    height: auto;
-    object-fit: contain;
-  }
-
   .sq-room-hint {
     position: absolute;
     left: 10px;

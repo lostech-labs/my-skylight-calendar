@@ -475,7 +475,51 @@ input_text:
     name: Peter Owned Items
     max: 255
 
-  # Equipped outfit slots ("c=c_vil;h=;g=;p=")
+  # More room for owned items: a helper holds 42, and the shop has 116
+  mom_owned_2:
+    name: Mom Owned Items 2
+    max: 255
+  mom_owned_3:
+    name: Mom Owned Items 3
+    max: 255
+  dad_owned_2:
+    name: Dad Owned Items 2
+    max: 255
+  dad_owned_3:
+    name: Dad Owned Items 3
+    max: 255
+  henry_owned_2:
+    name: Henry Owned Items 2
+    max: 255
+  henry_owned_3:
+    name: Henry Owned Items 3
+    max: 255
+  liesel_owned_2:
+    name: Liesel Owned Items 2
+    max: 255
+  liesel_owned_3:
+    name: Liesel Owned Items 3
+    max: 255
+  alvin_owned_2:
+    name: Alvin Owned Items 2
+    max: 255
+  alvin_owned_3:
+    name: Alvin Owned Items 3
+    max: 255
+  laurel_owned_2:
+    name: Laurel Owned Items 2
+    max: 255
+  laurel_owned_3:
+    name: Laurel Owned Items 3
+    max: 255
+  peter_owned_2:
+    name: Peter Owned Items 2
+    max: 255
+  peter_owned_3:
+    name: Peter Owned Items 3
+    max: 255
+
+  # Equipped outfit slots ("c=c_vil;h=;g=;p=;b="), b = hero: g girl, b boy, empty = card default
   mom_equipped:
     name: Mom Equipped Outfit
     max: 255
@@ -728,10 +772,17 @@ script:
           iname: "{{ item_name | default(iid, true) | string | trim }}"
           price: "{{ cost | int(0) }}"
           cur_pts: "{{ states('input_number.' ~ p_key ~ '_points') | int(0) }}"
-          raw_owned: "{{ states('input_text.' ~ p_key ~ '_owned') | string }}"
-          owned_list: "{{ raw_owned.split(',') | map('trim') | reject('equalto', '') | list }}"
+          owned_list: "{{ (states('input_text.' ~ p_key ~ '_owned') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_2') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_3')).split(',') | map('trim') | reject('in', ['', 'unknown', 'unavailable']) | list }}"
+          # First helper with room for one more item; empty when all are full
+          field: >-
+            {% set ns = namespace(f='') %}
+            {% for f in ['_owned', '_owned_2', '_owned_3'] if ns.f == '' %}
+              {% set cur = states('input_text.' ~ p_key ~ f) %}
+              {% if cur != 'unavailable' and (cur ~ ',' ~ iid) | length <= 255 %}{% set ns.f = f %}{% endif %}
+            {% endfor %}
+            {{ ns.f }}
       - condition: template
-        value_template: "{{ p_key in valid_players and iid != '' and price >= 0 and iid != 'c_vil' and iid not in owned_list }}"
+        value_template: "{{ p_key in valid_players and iid != '' and price >= 0 and iid != 'c_vil' and iid not in owned_list and field != '' }}"
       - choose:
           - conditions:
               - condition: template
@@ -743,12 +794,12 @@ script:
                 data:
                   value: "{{ cur_pts - price }}"
               - variables:
-                  updated_owned: "{{ (owned_list + [iid]) | unique | join(',') }}"
+                  cur_owned: "{{ states('input_text.' ~ p_key ~ field) | string }}"
               - action: input_text.set_value
                 target:
-                  entity_id: "input_text.{{ p_key }}_owned"
+                  entity_id: "input_text.{{ p_key }}{{ field }}"
                 data:
-                  value: "{{ updated_owned[:255] }}"
+                  value: "{{ iid if cur_owned in ['', 'unknown'] else cur_owned ~ ',' ~ iid }}"
               - if:
                   - condition: template
                     value_template: "{{ iid[:2] in ['c_', 'h_', 'g_', 'p_'] }}"
@@ -777,7 +828,7 @@ script:
         description: Player name
         required: true
       slot:
-        description: Slot key (c, h, g, or p)
+        description: Slot key (c, h, g, p, or b for the hero)
         required: true
       item_id:
         description: Item ID to equip or empty string to clear slot
@@ -788,11 +839,10 @@ script:
           p_key: "{{ player | string | trim | lower }}"
           s_key: "{{ slot | string | trim | lower }}"
           iid: "{{ item_id | string | trim }}"
-          raw_owned: "{{ states('input_text.' ~ p_key ~ '_owned') | string }}"
-          owned_list: "{{ ['c_vil'] + (raw_owned.split(',') | map('trim') | reject('equalto', '') | list) }}"
+          owned_list: "{{ (states('input_text.' ~ p_key ~ '_owned') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_2') ~ ',' ~ states('input_text.' ~ p_key ~ '_owned_3')).split(',') | map('trim') | reject('in', ['', 'unknown', 'unavailable']) | list }}"
           raw_eq: "{{ states('input_text.' ~ p_key ~ '_equipped') | string }}"
       - condition: template
-        value_template: "{{ p_key in valid_players and s_key in ['c', 'h', 'g', 'p'] and (iid == '' or iid in owned_list) }}"
+        value_template: "{{ p_key in valid_players and ((s_key in ['c', 'h', 'g', 'p'] and (iid in ['', 'c_vil'] or iid in owned_list)) or (s_key == 'b' and iid in ['b', 'g'])) }}"
       - variables:
           c_val: >-
             {% set ns = namespace(v='c_vil') %}
@@ -818,7 +868,13 @@ script:
               {% if part.startswith('p=') %}{% set ns.v = part[2:] %}{% endif %}
             {% endfor %}
             {{ iid if s_key == 'p' else ns.v }}
-          new_eq: "c={{ c_val }};h={{ h_val }};g={{ g_val }};p={{ p_val }}"
+          b_val: >-
+            {% set ns = namespace(v='') %}
+            {% for part in raw_eq.split(';') %}
+              {% if part.startswith('b=') %}{% set ns.v = part[2:] %}{% endif %}
+            {% endfor %}
+            {{ iid if s_key == 'b' else ns.v }}
+          new_eq: "c={{ c_val }};h={{ h_val }};g={{ g_val }};p={{ p_val }};b={{ b_val }}"
       - action: input_text.set_value
         target:
           entity_id: "input_text.{{ p_key }}_equipped"

@@ -3,7 +3,7 @@
  * Mirrors the entities, scripts, and todo logic of packages/family_game.yaml.
  */
 
-const STORAGE_KEY = "skylight_quest_preview_v2";
+const STORAGE_KEY = "skylight_quest_preview_v3";
 
 const DEFAULT_CHORES = [
   "Make bed (5)",
@@ -285,7 +285,11 @@ export class MockHassServer {
       states[`input_number.${key}_best_streak`] = { state: String(p.best_streak), attributes: {} };
       states[`input_number.${key}_todo_done`] = { state: String(done), attributes: {} };
       states[`input_boolean.${key}_active_today`] = { state: p.active_today ? "on" : "off", attributes: {} };
-      states[`input_text.${key}_owned`] = { state: p.owned, attributes: {} };
+      // Like the package: 42 items per helper
+      const ownedIds = p.owned.split(",").filter(Boolean);
+      ["owned", "owned_2", "owned_3"].forEach((f, i) => {
+        states[`input_text.${key}_${f}`] = { state: ownedIds.slice(i * 42, i * 42 + 42).join(","), attributes: {} };
+      });
       states[`input_text.${key}_equipped`] = { state: p.equipped, attributes: {} };
       states[`input_text.${key}_room`] = { state: p.room, attributes: {} };
       states[`todo.${key}`] = { state: String(pending), last_changed: `${this._rev}:${done}`, attributes: {} };
@@ -431,13 +435,13 @@ export class MockHassServer {
   }
 
   _setEquipSlot(p, slot, iid) {
-    const map = { c: "c_vil", h: "", g: "", p: "" };
+    const map = { c: "c_vil", h: "", g: "", p: "", b: "" };
     for (const part of (p.equipped || "").split(";")) {
       const [k, v] = part.split("=");
       if (k in map && v) map[k] = v;
     }
     if (slot in map) map[slot] = iid;
     if (!map.c) map.c = "c_vil";
-    p.equipped = `c=${map.c};h=${map.h};g=${map.g};p=${map.p}`;
+    p.equipped = `c=${map.c};h=${map.h};g=${map.g};p=${map.p};b=${map.b}`;
   }
 }
