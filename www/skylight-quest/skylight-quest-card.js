@@ -53,6 +53,68 @@ const LANDMARKS = {
   10: { name: "Chore Castle",     short: "Goal" },
 };
 
+// Weekly bosses, keyed by the options of input_select.game_boss
+const BOSSES = {
+  "Sock Goblin":     { art: "b_sck.svg", taunt: "Finders keepers! Every second sock is mine." },
+  "Dust Bunny King": { art: "b_dst.svg", taunt: "Bow before the fluff beneath your beds!" },
+  "Laundry Golem":   { art: "b_lnd.svg", taunt: "Each unfolded shirt makes me stronger." },
+  "Crumb Kraken":    { art: "b_krk.svg", taunt: "Eight arms, and not one of them sweeps." },
+};
+const DEFAULT_BOSS = { art: "b_sck.svg", taunt: "You'll never tidy me away!" };
+
+// Lamp posts and windows painted on the maps, in % of the artwork. Lit after dark.
+const LANDSCAPE_LAMPS = [
+  [60.9, 38.4], [63.8, 35.7], [67.6, 34.1], [71.4, 35.1], [74.8, 37.2], [78.3, 38.8], [65.8, 40.3], [70.4, 41.1],
+  [74.1, 42.6], [77.8, 43.4], [81.5, 43.1], [84.7, 41.0], [86.1, 35.6], [84.7, 33.1], [81.3, 35.4], [79.7, 32.1],
+];
+const PORTRAIT_LAMPS = [
+  [17.0, 34.0], [23.5, 32.9], [29.3, 31.4], [34.7, 30.7], [39.7, 31.5], [44.7, 33.2], [49.9, 34.8],
+  [55.3, 36.2], [60.8, 37.0], [66.2, 35.2], [71.5, 33.7], [77.0, 32.9], [82.3, 33.1], [87.0, 33.4],
+];
+const LANDSCAPE_WINDOWS = [[10.9, 54.9], [83.1, 21.3]];
+const PORTRAIT_WINDOWS = [[71.4, 84.9], [65.4, 18.2]];
+
+// Where today's calendar signposts stand, in reading order (morning first)
+const LANDSCAPE_SIGNS = [[11, 82], [27.5, 88], [44, 82], [60.5, 88], [76, 80], [89, 89]];
+const PORTRAIT_SIGNS = [[83, 60], [83, 68.5], [83, 77], [83, 85.5], [83, 94]];
+
+// What a calendar event becomes in the story. First match wins.
+const EVENT_KINDS = [
+  { re: /birthday|\bb-?day\b/i,                                         icon: "🎂", place: "Birthday Bunting" },
+  { re: /dentist|orthodont|doctor|\bdr\b|appointment|check-?up|clinic|vet\b/i, icon: "🧌", place: "Troll Bridge" },
+  { re: /soccer|football|baseball|basketball|hockey|swim|gym|tennis|practice|match|\bgame\b|karate|dance|ballet/i, icon: "🏟️", place: "Tournament Field" },
+  { re: /piano|violin|guitar|music|choir|band|concert|recital|theat/i,   icon: "🎻", place: "Bard's Stage" },
+  { re: /school|class|homework|exam|test\b|lesson|tutor|library|study/i, icon: "📜", place: "Scroll Tower" },
+  { re: /party|sleepover|play ?date|celebrat|movie/i,                    icon: "🎪", place: "Festival Tent" },
+  { re: /flight|airport|trip|travel|vacation|train|camp/i,               icon: "🐉", place: "Dragon Flight" },
+  { re: /dinner|lunch|breakfast|brunch|restaurant|bbq/i,                 icon: "🍖", place: "Royal Feast" },
+  { re: /meeting|work|call|office|shift/i,                               icon: "⚔️", place: "War Council" },
+  { re: /shop|store|grocer|pick ?up|errand/i,                            icon: "🛒", place: "Market Square" },
+  { re: /church|mass|temple|mosque|synagogue/i,                          icon: "🔔", place: "Bell Chapel" },
+];
+const DEFAULT_KIND = { icon: "🚩", place: "Waypoint" };
+
+// Weather entity state -> what the sky over the map does
+const WEATHER = {
+  "sunny":           { icon: "☀️", label: "Sunny",         fx: ["sun"] },
+  "clear-night":     { icon: "🌙", label: "Clear night",   fx: [] },
+  "partlycloudy":    { icon: "⛅", label: "Partly cloudy", fx: ["sun"], clouds: 2 },
+  "cloudy":          { icon: "☁️", label: "Cloudy",        fx: ["grey"], clouds: 4 },
+  "fog":             { icon: "🌫️", label: "Foggy",         fx: ["fog"] },
+  "windy":           { icon: "💨", label: "Windy",         fx: ["wind"], clouds: 1 },
+  "windy-variant":   { icon: "💨", label: "Windy",         fx: ["wind"], clouds: 3 },
+  "rainy":           { icon: "🌧️", label: "Rainy",         fx: ["grey", "rain"], clouds: 3 },
+  "pouring":         { icon: "🌧️", label: "Pouring",       fx: ["storm", "rain", "rain2"], clouds: 4 },
+  "lightning":       { icon: "🌩️", label: "Thunder",       fx: ["storm", "bolt"], clouds: 4 },
+  "lightning-rainy": { icon: "⛈️", label: "Thunderstorm",  fx: ["storm", "rain", "bolt"], clouds: 4 },
+  "snowy":           { icon: "🌨️", label: "Snowing",       fx: ["frost", "snow"], clouds: 2 },
+  "snowy-rainy":     { icon: "🌨️", label: "Sleet",         fx: ["grey", "snow", "rain"], clouds: 3 },
+  "hail":            { icon: "🌨️", label: "Hail",          fx: ["storm", "snow"], clouds: 3 },
+};
+
+const EVENT_REFRESH_MS = 5 * 60 * 1000;
+const SEEN_KEY = "skylight_quest_seen_v1";
+
 const COSTUMES = [
   { id: "c_vil", slot: "c", name: "Meadow Adventurer", cost: 0,   desc: "Cozy moss-green tunic for everyday quests.", hatTop: -4, hatLeft: 50, hatWidth: 50 },
   { id: "c_knt", slot: "c", name: "Broom Knight",      cost: 40,  desc: "Polished tin-pot plate armor for brave sweepers.", hatTop: -4, hatLeft: 50, hatWidth: 50 },
@@ -178,6 +240,14 @@ function escHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function localDay(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function joinNames(names) {
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 class SkylightQuestCard extends HTMLElement {
   constructor() {
     super();
@@ -191,6 +261,15 @@ class SkylightQuestCard extends HTMLElement {
       fullscreen_path: "family-quest-portrait",
       split_path: "family-calendar-portrait",
       parents_hash: "#questparents",
+      weather_entity: "weather.home",
+      living_map: true,   // weather, daylight and today's events on the map
+      sound: true,        // fanfare when someone reaches the castle or the boss falls
+      calendars: {
+        ...Object.fromEntries(PLAYERS.map((p) => [p.key, `calendar.${p.key}`])),
+        family: "calendar.family",
+        birthdays: "calendar.birthdays",
+        holidays: "calendar.holidays",
+      },
     };
     this._hass = null;
     this._tab = "quest";          // quest | hero | shop | cottage
@@ -202,6 +281,19 @@ class SkylightQuestCard extends HTMLElement {
     this._todos = {};             // { mom: { items: [...], loaded: true }, ... }
     this._todoTimestamps = {};    // track last todo state change to re-fetch
     this._fetchingTodos = false;
+    this._refetchTodos = false;
+    this._events = [];            // today's calendar events, sorted by time
+    this._eventsAt = 0;
+    this._eventsSig = "";
+    this._fetchingEvents = false;
+    this._worldTimer = null;
+    this._lastDamage = null;      // to shake the boss when it takes a hit
+    this._bossHitUntil = 0;
+    this._celebrations = [];
+    this._celebrating = null;
+    this._celebrateTimer = null;
+    this._seenMemory = {};
+    this._audio = null;
     this._lastSig = "";
     this._toast = null;
     this._toastTimer = null;
@@ -224,17 +316,23 @@ class SkylightQuestCard extends HTMLElement {
   connectedCallback() {
     this._ro.observe(this);
     if (!this._rendered) this._render();
+    // Events pass and the sun sets even when nothing in Home Assistant changes
+    this._worldTimer = setInterval(() => this._refreshEventsIfNeeded(), 60 * 1000);
   }
 
   disconnectedCallback() {
     this._ro.disconnect();
+    clearInterval(this._worldTimer);
     if (this._toastTimer) clearTimeout(this._toastTimer);
+    this._celebrations = [];
+    this._endCelebration();
   }
 
   setConfig(config) {
     this._config = {
       ...this._config,
       ...(config || {}),
+      calendars: { ...this._config.calendars, ...(config?.calendars || {}) },
     };
     this._lastSig = "";
     if (this._rendered) this._render();
@@ -262,12 +360,23 @@ class SkylightQuestCard extends HTMLElement {
       if (!this._drag) {
         this._render();
       }
+      this._checkCelebrations();
     }
+    this._refreshEventsIfNeeded();
   }
 
   _computeStateSignature(hass) {
     const s = hass.states || {};
     const parts = [
+      s["input_select.game_boss"]?.state,
+      s["input_number.game_boss_hp"]?.state,
+      s["input_boolean.game_boss_defeated"]?.state,
+      s["input_number.game_bosses_defeated"]?.state,
+      s["input_text.game_boss_reward"]?.state,
+      s["input_boolean.game_paused"]?.state,
+      this._config.living_map ? s[this._config.weather_entity]?.state : "",
+      this._config.living_map ? s[this._config.weather_entity]?.attributes?.temperature : "",
+      this._config.living_map ? this._getSkyPhase() : "",
       s["input_number.game_todo_points"]?.state,
       s["input_number.game_home_unlock_streak"]?.state,
       s["input_select.game_player"]?.state,
@@ -280,6 +389,8 @@ class SkylightQuestCard extends HTMLElement {
       parts.push(
         s[`input_number.${p.key}_points`]?.state,
         s[`input_number.${p.key}_lifetime`]?.state,
+        s[`input_number.${p.key}_week`]?.state,
+        s[`input_boolean.${p.key}_castle_today`]?.state,
         s[`input_number.${p.key}_streak`]?.state,
         s[`input_number.${p.key}_best_streak`]?.state,
         s[`input_number.${p.key}_todo_done`]?.state,
@@ -295,9 +406,16 @@ class SkylightQuestCard extends HTMLElement {
   }
 
   async _refreshTodosIfNeeded(hass, force = false) {
-    if (this._fetchingTodos || !hass) return;
+    if (!hass) return;
+    if (this._fetchingTodos) {
+      this._refetchTodos = true; // changed again mid-fetch: look once more afterwards
+      return;
+    }
+    // Clearing completed tasks changes only the done count, not the to-do entity
+    const stamp = (p) =>
+      [hass.states[p.todo]?.state, hass.states[p.todo]?.last_changed, hass.states[`input_number.${p.key}_todo_done`]?.state].join(":");
     const toFetch = PLAYERS.filter((p) => {
-      const ts = `${hass.states[p.todo]?.state}:${hass.states[p.todo]?.last_changed}`;
+      const ts = stamp(p);
       return force || !this._todos[p.key] || this._todoTimestamps[p.key] !== ts;
     });
     if (toFetch.length === 0) return;
@@ -306,7 +424,7 @@ class SkylightQuestCard extends HTMLElement {
     try {
       await Promise.all(
         toFetch.map(async (p) => {
-          const ts = `${hass.states[p.todo]?.state}:${hass.states[p.todo]?.last_changed}`;
+          const ts = stamp(p);
           let items = [];
           try {
             if (typeof hass.callWS === "function") {
@@ -330,7 +448,368 @@ class SkylightQuestCard extends HTMLElement {
     } finally {
       this._fetchingTodos = false;
       if (!this._drag) this._render();
+      if (this._refetchTodos) {
+        this._refetchTodos = false;
+        this._refreshTodosIfNeeded(this._hass);
+      }
     }
+  }
+
+  // --- Living map: today's calendar, weather and daylight ---
+
+  async _refreshEventsIfNeeded() {
+    const hass = this._hass;
+    if (!hass || !this._config.living_map || this._fetchingEvents || typeof hass.callWS !== "function") return;
+    const calendars = Object.entries(this._config.calendars).filter(([, id]) => id && hass.states[id]);
+    if (calendars.length === 0) return;
+    const sig = localDay() + calendars.map(([, id]) => hass.states[id].last_updated).join("|");
+    if (sig === this._eventsSig && Date.now() - this._eventsAt < EVENT_REFRESH_MS) return;
+
+    this._fetchingEvents = true;
+    this._eventsSig = sig;
+    this._eventsAt = Date.now();
+    const dayStart = new Date();
+    dayStart.setHours(0, 0, 0, 0);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayEnd.getDate() + 1);
+    try {
+      const resp = await hass.callWS({
+        type: "call_service",
+        domain: "calendar",
+        service: "get_events",
+        service_data: {
+          entity_id: calendars.map(([, id]) => id),
+          start_date_time: dayStart.toISOString(),
+          end_date_time: dayEnd.toISOString(),
+        },
+        return_response: true,
+      });
+      const merged = new Map();
+      for (const [owner, id] of calendars) {
+        for (const ev of resp?.response?.[id]?.events || []) {
+          const dateOnly = !String(ev.start).includes("T");
+          const start = dateOnly ? dayStart : new Date(ev.start);
+          const end = dateOnly ? dayEnd : new Date(ev.end);
+          const summary = String(ev.summary || "Event").trim();
+          // The same event on two calendars is one signpost with two owners
+          const key = `${summary.toLowerCase()}@${dateOnly ? "day" : start.getTime()}`;
+          if (merged.has(key)) {
+            merged.get(key).owners.push(owner);
+            continue;
+          }
+          const kind = owner === "birthdays"
+            ? EVENT_KINDS[0]
+            : EVENT_KINDS.find((k) => k.re.test(summary)) || DEFAULT_KIND;
+          merged.set(key, {
+            summary,
+            location: ev.location || "",
+            start: start.getTime(),
+            end: end.getTime(),
+            allDay: dateOnly || start < dayStart,
+            birthday: kind === EVENT_KINDS[0],
+            icon: owner === "holidays" ? "🎉" : kind.icon,
+            place: owner === "holidays" ? "Holiday" : kind.place,
+            owners: [owner],
+          });
+        }
+      }
+      this._events = [...merged.values()].sort((a, b) => a.start - b.start);
+    } catch (_err) {
+      // Keep the events we have; the next refresh tries again
+    } finally {
+      this._fetchingEvents = false;
+      if (this._tab === "quest" && !this._drag) this._render();
+    }
+  }
+
+  _getSkyPhase() {
+    const sun = this._hass?.states["sun.sun"];
+    if (!sun) return "day";
+    const elevation = Number(sun.attributes?.elevation);
+    if (!Number.isFinite(elevation)) return sun.state === "below_horizon" ? "night" : "day";
+    return elevation > 4 ? "day" : elevation > -6 ? "dusk" : "night";
+  }
+
+  _formatTime(ms) {
+    const fmt = this._hass?.locale?.time_format;
+    const opts = { hour: "numeric", minute: "2-digit" };
+    if (fmt === "12" || fmt === "24") opts.hour12 = fmt === "12";
+    return new Date(ms).toLocaleTimeString(this._hass?.locale?.language, opts);
+  }
+
+  _ownerLook(owner) {
+    const p = PLAYERS.find((x) => x.key === owner);
+    return {
+      name: p ? p.name : owner.charAt(0).toUpperCase() + owner.slice(1),
+      color: `var(--${owner}-default-primary-color, ${p ? p.color : "#f5b700"})`,
+    };
+  }
+
+  _showEvent(idx) {
+    const ev = this._events[idx];
+    if (!ev) return;
+    const who = joinNames(ev.owners.map((o) => this._ownerLook(o).name));
+    const when = ev.allDay ? "all day" : `${this._formatTime(ev.start)} – ${this._formatTime(ev.end)}`;
+    this._showToast(`${ev.icon} ${ev.place}: ${ev.summary} · ${who} · ${when}${ev.location ? ` · ${ev.location}` : ""}`, "muted");
+  }
+
+  _renderSky(isPortrait) {
+    if (!this._config.living_map) return "";
+    const phase = this._getSkyPhase();
+    const wx = WEATHER[this._hass?.states[this._config.weather_entity]?.state] || { fx: [] };
+    const lamps = isPortrait ? PORTRAIT_LAMPS : LANDSCAPE_LAMPS;
+    const windows = isPortrait ? PORTRAIT_WINDOWS : LANDSCAPE_WINDOWS;
+    const fx = wx.fx.filter((f) => f !== "sun" || phase === "day");
+
+    const clouds = Array.from({ length: wx.clouds || 0 }, (_, i) => {
+      const dark = fx.includes("storm") ? "#7d7a8c" : fx.includes("grey") ? "#cfc9d2" : "#fffaf0";
+      // A negative delay from the clock keeps clouds in place when the card re-renders
+      const secs = 90 + i * 34;
+      const delay = -((Date.now() / 1000 + i * 41) % secs);
+      return `<svg class="sq-cloud" viewBox="0 0 120 56" style="top:${[4, 11, 1, 15][i]}%; width:${[15, 11, 18, 12][i]}%; animation-duration:${secs}s; animation-delay:${delay.toFixed(1)}s;">
+        <path d="M22 50q-18 0-18-15t17-14q3-18 24-17 13 0 19 11 8-8 20-3 11 4 11 15 20-1 20 12 0 11-16 11z" fill="${dark}" stroke="#2a2420" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M30 30q6-9 16-6M66 26q8-5 15 1" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>
+      </svg>`;
+    }).join("");
+
+    const glows = phase === "day" ? "" : [
+      ...lamps.map(([x, y], i) => `<span class="sq-lamp" style="left:${x}%; top:${y}%; animation-delay:${-(i % 5) * 0.7}s;"></span>`),
+      ...windows.map(([x, y]) => `<span class="sq-lamp is-window" style="left:${x}%; top:${y}%;"></span>`),
+    ].join("");
+
+    const bunting = this._events.some((e) => e.birthday) ? this._renderBunting(isPortrait) : "";
+    return `
+      <div class="sq-sky" data-phase="${phase}" aria-hidden="true">
+        ${bunting}
+        <div class="sq-sky-clip">
+          ${clouds}
+          <div class="sq-fx sq-fx-${phase}"></div>
+          ${fx.map((f) => `<div class="sq-fx sq-fx-${f}"></div>`).join("")}
+        </div>
+        ${glows}
+      </div>
+    `;
+  }
+
+  _renderBunting(isPortrait) {
+    // Strung between the castle towers; the viewBox matches the artwork's proportions
+    const [vb, x0, x1, y] = isPortrait ? ["0 0 864 1152", 486, 640, 192] : ["0 0 1344 756", 1052, 1180, 138];
+    const colors = ["#c94032", "#f5b700", "#2d8a68", "#80b1d3", "#fccde5", "#e58a3c", "#cab2d6"];
+    const n = colors.length;
+    const at = (t) => [x0 + (x1 - x0) * t, y + 70 * t * (1 - t) * 2];
+    const flags = colors.map((c, i) => {
+      const [ax, ay] = at(i / n);
+      const [bx, by] = at((i + 1) / n);
+      return `<path d="M${ax} ${ay}L${bx} ${by}L${(ax + bx) / 2} ${(ay + by) / 2 + 24}z" fill="${c}" stroke="#2a2420" stroke-width="2.5" stroke-linejoin="round"/>`;
+    }).join("");
+    return `<svg class="sq-bunting" viewBox="${vb}" preserveAspectRatio="none">${flags}</svg>`;
+  }
+
+  _renderEventSigns(isPortrait) {
+    if (!this._config.living_map) return { signs: "", chips: "" };
+    const slots = isPortrait ? PORTRAIT_SIGNS : LANDSCAPE_SIGNS;
+    const now = Date.now();
+    const indexed = this._events.map((ev, idx) => ({ ev, idx }));
+    const timed = indexed.filter(({ ev }) => !ev.allDay);
+    // On a packed day, drop what's already over before anything still to come
+    const over = timed.filter(({ ev }) => ev.end <= now).length;
+    const from = Math.min(Math.max(0, timed.length - slots.length), over);
+    const shown = timed.slice(from, from + slots.length);
+    const next = shown.find(({ ev }) => ev.end > now);
+
+    const signs = shown.map(({ ev, idx }, i) => {
+      const cls = ev.end <= now ? "is-past" : next && next.idx === idx ? "is-next" : "";
+      const dots = ev.owners.map((o) => `<i style="background:${this._ownerLook(o).color}"></i>`).join("");
+      return `
+        <button class="sq-sign ${cls}" data-action="show-event" data-idx="${idx}"
+                style="left:${slots[i][0]}%; top:${slots[i][1]}%; --p-col:${this._ownerLook(ev.owners[0]).color};"
+                title="${escHtml(`${ev.place}: ${ev.summary}`)}">
+          <span class="sq-sign-icon">${ev.icon}</span>
+          <span class="sq-sign-text">
+            <span class="sq-sign-time">${escHtml(this._formatTime(ev.start))}${dots}</span>
+            <span class="sq-sign-name">${escHtml(ev.summary)}</span>
+          </span>
+        </button>
+      `;
+    }).join("");
+
+    const allDay = indexed.filter(({ ev }) => ev.allDay);
+    let chips = allDay.slice(0, 2)
+      .map(({ ev, idx }) => `<button class="sq-map-chip" data-action="show-event" data-idx="${idx}">${ev.icon} ${escHtml(ev.summary)}</button>`)
+      .join("");
+    const hidden = timed.length - shown.length + Math.max(0, allDay.length - 2);
+    if (hidden > 0) chips += `<span class="sq-map-chip">+${hidden} more today</span>`;
+    return { signs, chips };
+  }
+
+  // --- Celebrations: castle moments and boss defeats ---
+
+  _readSeen() {
+    try {
+      return JSON.parse(localStorage.getItem(SEEN_KEY)) || {};
+    } catch (_e) {
+      return this._seenMemory;
+    }
+  }
+
+  _writeSeen(seen) {
+    this._seenMemory = seen;
+    try {
+      localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
+    } catch (_e) {}
+  }
+
+  // "Seen" is remembered per screen, so a castle reached from the to-do page or a
+  // phone still gets its moment the next time this card is opened.
+  _checkCelebrations() {
+    const s = this._hass?.states || {};
+    const seen = this._readSeen();
+    const today = localDay();
+    const castle = { ...(seen.castle || {}) };
+    const arrived = PLAYERS.filter(
+      (p) => s[`input_boolean.${p.key}_castle_today`]?.state === "on" && castle[p.key] !== today
+    );
+    const bossCount = Number(s["input_number.game_bosses_defeated"]?.state) || 0;
+    const bossFell = s["input_boolean.game_boss_defeated"]?.state === "on" && seen.boss !== bossCount;
+    if (arrived.length === 0 && !bossFell) return;
+
+    for (const p of arrived) castle[p.key] = today;
+    this._writeSeen({ castle, boss: bossFell ? bossCount : seen.boss });
+    if (arrived.length > 0) this._celebrations.push({ type: "castle", keys: arrived.map((p) => p.key) });
+    if (bossFell) this._celebrations.push({ type: "boss" });
+    this._nextCelebration();
+  }
+
+  _nextCelebration() {
+    if (this._celebrating || this._celebrations.length === 0) return;
+    const slot = this.shadowRoot?.querySelector(".sq-celebrate-slot");
+    if (!slot) return;
+    const c = (this._celebrating = this._celebrations.shift());
+    const s = this._hass?.states || {};
+
+    let inner = "";
+    if (c.type === "castle") {
+      const heroes = PLAYERS.filter((p) => c.keys.includes(p.key));
+      const bonus = Number(s["input_number.game_castle_bonus"]?.state) || 0;
+      inner = `
+        <div class="sq-cel-heroes">${heroes.map((p) => this._renderPaperDoll(this._getPlayerStats(p.key).equipped, "cel", p.color)).join("")}</div>
+        <img class="sq-cel-chest" src="${escHtml(this._art("chest.svg"))}" alt="" />
+        <h2>${escHtml(joinNames(heroes.map((p) => p.name)))} reached Chore Castle!</h2>
+        <p>Every task done today${bonus > 0 ? ` · <strong>+${bonus} ★</strong> castle treasure${heroes.length > 1 ? " each" : ""}` : ""}</p>
+      `;
+    } else {
+      const boss = this._getBoss();
+      inner = `
+        <img class="sq-cel-boss" src="${escHtml(this._art(boss.art))}" alt="" />
+        <h2>The ${escHtml(boss.name)} is defeated!</h2>
+        <p>${boss.reward ? `The whole family earned: <strong>🎁 ${escHtml(boss.reward)}</strong>` : "The whole family did it together!"}</p>
+      `;
+    }
+
+    const colors = PLAYERS.map((p) => p.color).concat("#f5b700", "#c94032");
+    const confetti = Array.from({ length: 70 }, (_, i) =>
+      `<i style="left:${(Math.random() * 100).toFixed(1)}%; background:${colors[i % colors.length]}; --dx:${(Math.random() * 160 - 80).toFixed(0)}px; --r:${(Math.random() * 1080 - 540).toFixed(0)}deg; animation-delay:${(Math.random() * 1.6).toFixed(2)}s; animation-duration:${(2.6 + Math.random() * 2).toFixed(2)}s;"></i>`
+    ).join("");
+
+    slot.innerHTML = `<div class="sq-celebrate" role="status"><div class="sq-confetti" aria-hidden="true">${confetti}</div><div class="sq-cel-card">${inner}<small>Tap to continue</small></div></div>`;
+    slot.firstElementChild.addEventListener("click", () => this._endCelebration());
+    this._celebrateTimer = setTimeout(() => this._endCelebration(), 9000);
+    this._playFanfare(c.type === "boss");
+  }
+
+  _endCelebration() {
+    clearTimeout(this._celebrateTimer);
+    this._celebrating = null;
+    const slot = this.shadowRoot?.querySelector(".sq-celebrate-slot");
+    if (slot) slot.innerHTML = "";
+    this._nextCelebration();
+  }
+
+  // Browsers only allow sound once the screen has been touched, so the audio
+  // context is created on the first tap.
+  _unlockAudio() {
+    if (!this._config.sound) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!this._audio && Ctx) this._audio = new Ctx();
+    if (this._audio?.state === "suspended") this._audio.resume();
+  }
+
+  _playFanfare(big) {
+    const ctx = this._audio;
+    if (!this._config.sound || !ctx || ctx.state !== "running") return;
+    const notes = big
+      ? [[392, 0, 0.14], [392, 0.16, 0.14], [392, 0.32, 0.14], [523, 0.48, 0.4], [466, 0.9, 0.2], [523, 1.12, 0.2], [587, 1.34, 0.2], [784, 1.56, 0.9]]
+      : [[523, 0, 0.14], [659, 0.15, 0.14], [784, 0.3, 0.14], [1047, 0.45, 0.6]];
+    for (const [freq, at, len] of notes) {
+      const t = ctx.currentTime + 0.05 + at;
+      for (const mult of [1, 1.5]) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq * mult;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(mult === 1 ? 0.16 : 0.05, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + len + 0.05);
+      }
+    }
+  }
+
+  // --- Weekly boss ---
+
+  _getBoss() {
+    const s = this._hass?.states || {};
+    const name = s["input_select.game_boss"]?.state;
+    if (!name || name === "unavailable" || name === "unknown") return null;
+    const reward = s["input_text.game_boss_reward"]?.state || "";
+    return {
+      name,
+      ...(BOSSES[name] || DEFAULT_BOSS),
+      hp: Math.max(1, Number(s["input_number.game_boss_hp"]?.state) || 400),
+      damage: PLAYERS.reduce((sum, p) => sum + (Number(s[`input_number.${p.key}_week`]?.state) || 0), 0),
+      defeated: s["input_boolean.game_boss_defeated"]?.state === "on",
+      trophies: Number(s["input_number.game_bosses_defeated"]?.state) || 0,
+      reward: ["unknown", "unavailable"].includes(reward) ? "" : reward,
+      paused: s["input_boolean.game_paused"]?.state === "on",
+    };
+  }
+
+  _renderBossBanner() {
+    const boss = this._getBoss();
+    if (!boss) return "";
+    if (this._lastDamage !== null && boss.damage > this._lastDamage) this._bossHitUntil = Date.now() + 700;
+    this._lastDamage = boss.damage;
+    const hit = !boss.defeated && Date.now() < this._bossHitUntil;
+
+    // Each person's stars are their own slice of the damage bar
+    const scale = 100 / Math.max(boss.hp, boss.damage);
+    const slices = PLAYERS.map((p) => ({ p, week: this._getPlayerStats(p.key).week }))
+      .filter(({ week }) => week > 0)
+      .map(({ p, week }) => `<span style="width:${(week * scale).toFixed(2)}%; background: var(${p.colorVar}, ${p.color});" title="${escHtml(p.name)}: ${week} ★"></span>`)
+      .join("");
+    const daysLeft = 7 - ((new Date().getDay() + 6) % 7);
+    const timing = boss.paused ? "🏖️ Paused" : daysLeft === 1 ? "⏳ Last day!" : `⏳ ${daysLeft} days left`;
+    const trophies = boss.trophies > 0 ? `<span title="Bosses defeated">🏆 ×${boss.trophies}</span>` : "";
+
+    return `
+      <section class="sq-boss ${boss.defeated ? "is-defeated" : ""} ${hit ? "is-hit" : ""}">
+        <img class="sq-boss-art" src="${escHtml(this._art(boss.art))}" alt="${escHtml(boss.name)}" />
+        <div class="sq-boss-info">
+          <div class="sq-boss-row">
+            <strong class="sq-boss-name">${escHtml(boss.name)}</strong>
+            <span class="sq-boss-taunt">${boss.defeated ? "Defeated! A new foe arrives on Monday." : `“${escHtml(boss.taunt)}”`}</span>
+            <span class="sq-boss-meta">${trophies}<span>${timing}</span></span>
+          </div>
+          <div class="sq-boss-bar" role="progressbar" aria-label="Boss damage" aria-valuemin="0" aria-valuemax="${boss.hp}" aria-valuenow="${Math.min(boss.hp, boss.damage)}">${slices}</div>
+          <div class="sq-boss-row">
+            <span>⚔️ <strong>${boss.damage}</strong> / ${boss.hp} ★ together this week</span>
+            <span class="sq-boss-reward">${boss.reward ? `🎁 ${escHtml(boss.reward)}` : "🎁 Pick a family reward in 🔧 Parents"}</span>
+          </div>
+        </div>
+      </section>
+    `;
   }
 
   _getPlayerStats(key) {
@@ -341,6 +820,7 @@ class SkylightQuestCard extends HTMLElement {
     };
     const points = num(`input_number.${key}_points`, 0);
     const lifetime = num(`input_number.${key}_lifetime`, 0);
+    const week = num(`input_number.${key}_week`, 0);
     const streak = num(`input_number.${key}_streak`, 0);
     const bestStreak = num(`input_number.${key}_best_streak`, 0);
     const activeToday = s[`input_boolean.${key}_active_today`]?.state === "on";
@@ -370,6 +850,7 @@ class SkylightQuestCard extends HTMLElement {
       key,
       points,
       lifetime,
+      week,
       streak,
       bestStreak,
       activeToday,
@@ -386,16 +867,11 @@ class SkylightQuestCard extends HTMLElement {
     };
   }
 
-  _getMaxPoints() {
-    let m = 0;
-    for (const p of PLAYERS) {
-      const pts = Number(this._hass?.states[`input_number.${p.key}_points`]?.state || 0);
-      if (pts > m) m = pts;
-    }
-    return m;
+  _getMaxWeek() {
+    return Math.max(0, ...PLAYERS.map((p) => Number(this._hass?.states[`input_number.${p.key}_week`]?.state) || 0));
   }
 
-  _getBadges(stats, maxPoints, unlockStreak) {
+  _getBadges(stats, maxWeek, unlockStreak) {
     const badges = [];
     if (stats.lifetime > 0) badges.push({ icon: "🌱", label: "First Quest" });
     if (stats.lifetime >= 100) badges.push({ icon: "⭐", label: "100 ★ Earned" });
@@ -403,7 +879,7 @@ class SkylightQuestCard extends HTMLElement {
     if (stats.bestStreak >= 7) badges.push({ icon: "🔥", label: "7-Day Streak" });
     if (stats.bestStreak >= unlockStreak) badges.push({ icon: "🏡", label: "Cottage Keeper" });
     if (stats.bestStreak >= 30) badges.push({ icon: "💎", label: "30-Day Legend" });
-    if (stats.points > 0 && stats.points === maxPoints) badges.push({ icon: "👑", label: "Points Leader" });
+    if (stats.week > 0 && stats.week === maxWeek) badges.push({ icon: "👑", label: "Leading This Week" });
     return badges;
   }
 
@@ -830,20 +1306,31 @@ class SkylightQuestCard extends HTMLElement {
       }
     }
 
+    const wx = this._config.living_map && this._hass?.states[this._config.weather_entity];
+    const wxLook = wx && WEATHER[wx.state];
+    const temp = Number(wx?.attributes?.temperature);
+    const { signs, chips } = this._renderEventSigns(isPortraitFull);
+
     return `
       <div class="sq-map-wrap">
         <div class="sq-map-stage ${isPortraitFull ? "is-portrait" : "is-landscape"}">
           <img class="sq-map-bg" src="${escHtml(this._art(mapImg))}" alt="Family Quest Adventure Map" />
+          ${this._renderSky(isPortraitFull)}
           <svg class="sq-map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <polyline points="${fullPoints}" fill="none" stroke="rgba(42,36,32,0.45)" stroke-width="1.35" stroke-dasharray="1.8 1.6" stroke-linecap="round" stroke-linejoin="round" />
             ${activeCoords.length > 1 ? `<polyline points="${activePoints}" fill="none" stroke="#f5b700" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />` : ""}
             ${stonesSvg}
           </svg>
+          ${signs}
           ${tokensHtml.join("")}
-          <div class="sq-map-hud">
-            <span class="sq-hud-place">📍 ${escHtml(landmarkName)}</span>
-            <span class="sq-hud-sep">·</span>
-            <span>Step ${activeStats.step}/10</span>
+          <div class="sq-map-top">
+            <div class="sq-map-hud">
+              <span class="sq-hud-place">📍 ${escHtml(landmarkName)}</span>
+              <span class="sq-hud-sep">·</span>
+              <span>Step ${activeStats.step}/10</span>
+            </div>
+            ${wxLook ? `<span class="sq-map-chip">${wxLook.icon} ${wxLook.label}${Number.isFinite(temp) ? ` ${Math.round(temp)}°` : ""}</span>` : ""}
+            ${chips}
           </div>
         </div>
       </div>
@@ -897,27 +1384,27 @@ class SkylightQuestCard extends HTMLElement {
 
   _renderLeaderboardCard() {
     const unlockStreak = this._getUnlockStreak();
-    const maxPts = this._getMaxPoints();
+    const maxWeek = this._getMaxWeek();
     const rows = PLAYERS.map((p) => ({ p, st: this._getPlayerStats(p.key) }))
-      .sort((a, b) => b.st.points - a.st.points || b.st.lifetime - a.st.lifetime);
+      .sort((a, b) => b.st.week - a.st.week || b.st.lifetime - a.st.lifetime);
 
     const rowsHtml = rows
       .map(({ p, st }, idx) => {
         const costume = ITEM_BY_ID[st.equipped.c] || ITEM_BY_ID.c_vil;
-        const badges = this._getBadges(st, maxPts, unlockStreak)
+        const badges = this._getBadges(st, maxWeek, unlockStreak)
           .slice(0, 4)
           .map((b) => b.icon)
           .join("");
         const isSel = p.key === this._selectedPlayer;
         return `
           <button class="sq-lb-row ${isSel ? "is-selected" : ""}" data-action="select-player" data-player="${p.key}">
-            <span class="sq-lb-rank">${idx === 0 ? "👑" : idx + 1}</span>
+            <span class="sq-lb-rank">${idx === 0 && st.week > 0 ? "👑" : idx + 1}</span>
             <img class="sq-lb-ava" src="${escHtml(this._art(`${costume.id}.png`))}" alt="" />
             <span class="sq-lb-info">
               <span class="sq-lb-name" style="color: var(${p.colorVar}, ${p.color});">${escHtml(p.name)}</span>
               <span class="sq-lb-sub">Lv ${st.level} · 🔥${st.streak}d · ${st.doneTasks}/${st.totalTasks} today ${badges}</span>
             </span>
-            <span class="sq-lb-pts">★ ${st.points}</span>
+            <span class="sq-lb-pts" title="Stars earned this week">★ ${st.week}</span>
           </button>
         `;
       })
@@ -926,8 +1413,8 @@ class SkylightQuestCard extends HTMLElement {
     return `
       <div class="sq-panel-card sq-lb-card">
         <div class="sq-panel-head">
-          <div class="sq-panel-title">🏆 Family Leaderboard</div>
-          <span class="sq-count-badge">7 Questers</span>
+          <div class="sq-panel-title">🏆 This Week's Stars</div>
+          <span class="sq-count-badge">Resets Monday</span>
         </div>
         <div class="sq-lb-list">${rowsHtml}</div>
       </div>
@@ -936,7 +1423,7 @@ class SkylightQuestCard extends HTMLElement {
 
   _renderQuestTab(activePlayer, activeStats) {
     const mode = this._config.mode || "landscape";
-    const mapHtml = this._renderQuestMap(activePlayer, activeStats);
+    const mapHtml = this._renderBossBanner() + this._renderQuestMap(activePlayer, activeStats);
     const tasksHtml = this._renderTasksCard(activePlayer, activeStats);
     const lbHtml = this._renderLeaderboardCard();
 
@@ -980,8 +1467,8 @@ class SkylightQuestCard extends HTMLElement {
   }
 
   _renderHeroTab(activePlayer, activeStats, unlockStreak) {
-    const maxPts = this._getMaxPoints();
-    const badges = this._getBadges(activeStats, maxPts, unlockStreak);
+    const maxWeek = this._getMaxWeek();
+    const badges = this._getBadges(activeStats, maxWeek, unlockStreak);
     const slotGroups = {
       c: { title: "Costumes", items: COSTUMES },
       h: { title: "Hats & Crowns", items: HATS },
@@ -1314,8 +1801,13 @@ class SkylightQuestCard extends HTMLElement {
     else if (this._tab === "shop") bodyHtml = this._renderShopTab(activePlayer, activeStats, unlockStreak);
     else bodyHtml = this._renderCottageTab(activePlayer, activeStats, unlockStreak);
 
-    this.shadowRoot.innerHTML = `
-      <style>${STYLES}</style>
+    // The celebration sits outside the re-rendered part, so a state update
+    // arriving halfway through doesn't restart its animation.
+    if (!this.shadowRoot.querySelector(".sq-mount")) {
+      this.shadowRoot.innerHTML = `<style>${STYLES}</style><div class="sq-mount"></div><div class="sq-celebrate-slot"></div>`;
+      this.shadowRoot.addEventListener("pointerdown", () => this._unlockAudio());
+    }
+    this.shadowRoot.querySelector(".sq-mount").innerHTML = `
       <ha-card class="sq-card">
         <div class="sq-root" data-mode="${escHtml(mode)}" style="${heightStyle}">
           ${this._renderTopBar(activePlayer, activeStats, unlockStreak)}
@@ -1327,6 +1819,7 @@ class SkylightQuestCard extends HTMLElement {
 
     this._renderToastOnly();
     this._bindEvents();
+    this._nextCelebration();
   }
 
   _bindEvents() {
@@ -1380,6 +1873,8 @@ class SkylightQuestCard extends HTMLElement {
           this._render();
         } else if (action === "toggle-task") {
           this._toggleTask(Number(el.getAttribute("data-idx")));
+        } else if (action === "show-event") {
+          this._showEvent(Number(el.getAttribute("data-idx")));
         } else if (action === "claim-chore") {
           const sel = root.querySelector('select[data-action="select-chore"]');
           const label = sel ? sel.value : this._hass?.states["input_select.game_chore"]?.state;
@@ -1481,7 +1976,10 @@ const STYLES = `
     --gold: #f5b700;
     --emerald: #2d8a68;
     --crimson: #c94032;
+    position: relative;
   }
+
+  .sq-mount { height: 100%; }
 
   * {
     box-sizing: border-box;
@@ -1745,7 +2243,7 @@ const STYLES = `
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .sq-quest-left, .sq-quest-right {
+  .sq-quest-left, .sq-quest-right, .sq-quest-top {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -1876,20 +2374,207 @@ const STYLES = `
     background: var(--gold);
   }
 
-  .sq-map-hud {
+  .sq-map-top {
     position: absolute;
     left: 10px;
+    right: 10px;
     top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .sq-map-hud, .sq-map-chip {
     background: rgba(250, 243, 229, 0.92);
     border: 2px solid var(--ink);
     border-radius: 999px;
     padding: 3px 10px;
+    font-family: inherit;
     font-size: 0.8em;
     font-weight: 700;
+    color: var(--ink);
     display: flex;
     align-items: center;
     gap: 5px;
-    z-index: 4;
+  }
+  button.sq-map-chip { pointer-events: auto; cursor: pointer; }
+
+  /* --- Living map: sky, weather, lamps --- */
+  .sq-sky, .sq-bunting { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* Weather stays inside the painted ink border */
+  .sq-sky-clip { position: absolute; inset: 3.2% 2% 3.4%; overflow: hidden; border-radius: 6px; }
+  .is-portrait .sq-sky-clip { inset: 1.6% 2.2% 1.8%; }
+  .sq-fx { position: absolute; inset: 0; }
+  .sq-fx-day { display: none; }
+  .sq-fx-dusk { background: linear-gradient(#a8557a 0%, #f0a868 55%, #ffd9a0 100%); mix-blend-mode: multiply; opacity: 0.55; }
+  .sq-fx-night { background: linear-gradient(#232a63 0%, #35427f 55%, #45578f 100%); mix-blend-mode: multiply; opacity: 0.86; }
+  .sq-fx-grey { background: #aab2c4; mix-blend-mode: multiply; opacity: 0.5; }
+  .sq-fx-storm { background: linear-gradient(#5d6282, #8b93ab); mix-blend-mode: multiply; opacity: 0.72; }
+  .sq-sky[data-phase="night"] .sq-fx-storm, .sq-sky[data-phase="night"] .sq-fx-grey { opacity: 0.3; }
+  .sq-fx-frost { background: linear-gradient(rgba(215, 230, 250, 0.2), rgba(255, 255, 255, 0.32)); }
+  .sq-fx-sun { background: radial-gradient(circle at 50% -10%, rgba(255, 226, 130, 0.6), rgba(255, 226, 130, 0) 55%); animation: sq-breathe 7s ease-in-out infinite; }
+  .sq-fx-fog {
+    background:
+      radial-gradient(ellipse 45% 18% at 25% 55%, rgba(255, 255, 255, 0.85), transparent),
+      radial-gradient(ellipse 50% 16% at 75% 70%, rgba(255, 255, 255, 0.8), transparent),
+      radial-gradient(ellipse 55% 14% at 55% 38%, rgba(255, 255, 255, 0.75), transparent),
+      rgba(240, 240, 245, 0.38);
+    animation: sq-drift 16s ease-in-out infinite alternate;
+  }
+  .sq-fx-rain, .sq-fx-rain2 {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%23dff1ff' stroke-width='2.4' stroke-linecap='round' opacity='.85'%3E%3Cpath d='M14 6l-5 18M52 34l-5 18M96 12l-5 18M30 72l-5 18M76 84l-5 18M112 62l-5 18'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 120px 120px;
+    animation: sq-rain 0.75s linear infinite;
+  }
+  .sq-fx-rain2 { background-size: 80px 80px; animation: sq-rain2 0.4s linear infinite; opacity: 0.7; }
+  .sq-fx-snow {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='%23fff' stroke='%238fa3c4' stroke-width='.8'%3E%3Ccircle cx='128' cy='163' r='2.2'/%3E%3Ccircle cx='210' cy='253' r='3'/%3E%3Ccircle cx='54' cy='42' r='2.2'/%3E%3Ccircle cx='213' cy='289' r='3.6'/%3E%3Ccircle cx='38' cy='121' r='5.6'/%3E%3Ccircle cx='282' cy='192' r='3.6'/%3E%3Ccircle cx='96' cy='62' r='3.6'/%3E%3Ccircle cx='117' cy='21' r='3.6'/%3E%3Ccircle cx='147' cy='107' r='3'/%3E%3Ccircle cx='166' cy='156' r='3.6'/%3E%3Ccircle cx='52' cy='180' r='4.6'/%3E%3Ccircle cx='267' cy='135' r='3'/%3E%3Ccircle cx='134' cy='250' r='3.6'/%3E%3Ccircle cx='53' cy='288' r='3.6'/%3E%3Ccircle cx='11' cy='157' r='5.6'/%3E%3Ccircle cx='167' cy='268' r='3'/%3E%3Ccircle cx='219' cy='224' r='5.6'/%3E%3Ccircle cx='155' cy='228' r='4.6'/%3E%3Ccircle cx='90' cy='127' r='3.6'/%3E%3Ccircle cx='140' cy='30' r='2.2'/%3E%3Ccircle cx='31' cy='244' r='3.6'/%3E%3Ccircle cx='273' cy='281' r='4.6'/%3E%3Ccircle cx='183' cy='82' r='3'/%3E%3Ccircle cx='42' cy='219' r='3'/%3E%3Ccircle cx='233' cy='149' r='3'/%3E%3Ccircle cx='190' cy='231' r='5.6'/%3E%3Ccircle cx='172' cy='109' r='3.6'/%3E%3Ccircle cx='59' cy='39' r='3'/%3E%3Ccircle cx='150' cy='129' r='2.2'/%3E%3Ccircle cx='177' cy='98' r='3.6'/%3E%3Ccircle cx='243' cy='21' r='2.2'/%3E%3Ccircle cx='190' cy='50' r='3.6'/%3E%3Ccircle cx='175' cy='17' r='3.6'/%3E%3Ccircle cx='155' cy='172' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 300px 300px;
+    animation: sq-snow 11s linear infinite;
+  }
+  .sq-fx-wind {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='220'%3E%3Cg fill='none' stroke='%23fffaf0' stroke-width='3' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M10 40h110q26 0 22-18-6-14-20-6M170 110h130q24 2 20 20-6 12-18 5M60 180h90M330 60h60'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 420px 220px;
+    animation: sq-wind 5s linear infinite;
+  }
+  .sq-fx-bolt { background: #f4f0ff; opacity: 0; animation: sq-bolt 7s linear infinite; }
+  .sq-cloud { position: absolute; left: -20%; animation: sq-cloud linear infinite; }
+  .sq-lamp {
+    position: absolute;
+    width: 7%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff0b0 0 9%, rgba(255, 205, 90, 0.75) 18%, rgba(255, 170, 60, 0.22) 45%, transparent 68%);
+    animation: sq-flicker 3.5s ease-in-out infinite;
+  }
+  .sq-lamp.is-window { width: 9%; opacity: 0.85; }
+  .sq-sky[data-phase="dusk"] .sq-lamp { filter: opacity(0.6); }
+
+  @keyframes sq-breathe { 50% { opacity: 0.6; } }
+  @keyframes sq-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+  @keyframes sq-rain { to { background-position: -33px 120px; } }
+  @keyframes sq-rain2 { to { background-position: -22px 80px; } }
+  @keyframes sq-snow { to { background-position: 60px 300px; } }
+  @keyframes sq-wind { to { background-position: 420px 0; } }
+  @keyframes sq-bolt { 0%, 91%, 94%, 100% { opacity: 0; } 92% { opacity: 0.4; } 95.5% { opacity: 0.25; } }
+  @keyframes sq-cloud { to { left: 115%; } }
+  @keyframes sq-flicker { 50% { opacity: 0.72; } }
+
+  /* --- Living map: calendar signposts --- */
+  .sq-sign {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    width: 14.5%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px 4px 5px;
+    border: 2px solid var(--ink);
+    border-left: 8px solid var(--p-col);
+    border-radius: 9px;
+    background: #f7e6c4;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.35);
+    font-family: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .sq-map-stage.is-portrait .sq-sign { width: 27%; }
+  .sq-sign-icon { font-size: 1.25em; line-height: 1; flex: 0 0 auto; }
+  .sq-sign-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+  .sq-sign-time { display: flex; align-items: center; gap: 3px; font-size: 0.78em; font-weight: 700; white-space: nowrap; }
+  .sq-sign-time i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--ink); }
+  .sq-sign-name { font-size: 0.9em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sq-sign.is-past { opacity: 0.55; }
+  .sq-sign.is-past .sq-sign-name { text-decoration: line-through; }
+  .sq-sign.is-next { background: #fff3cc; box-shadow: 0 0 0 3px var(--gold), 0 3px 7px rgba(0, 0, 0, 0.4); }
+  .sq-root[data-mode="portrait-half"] .sq-sign { padding: 2px 4px; border-left-width: 5px; gap: 3px; }
+  .sq-root[data-mode="portrait-half"] .sq-sign-icon { font-size: 1em; }
+  .sq-root[data-mode="portrait-half"] .sq-sign-name,
+  .sq-root[data-mode="portrait-half"] .sq-sign-time i { display: none; }
+
+  /* --- Weekly boss --- */
+  .sq-boss {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px 8px 10px;
+    background: linear-gradient(90deg, #4a3357, #6b4668);
+    color: #fff6e4;
+    border: 2.5px solid var(--ink);
+    border-radius: 16px;
+  }
+  .sq-boss-art { width: 92px; height: 92px; flex: 0 0 auto; filter: drop-shadow(0 0 1px #fff6e4) drop-shadow(0 0 1px #fff6e4); animation: sq-bob 3s ease-in-out infinite; }
+  .sq-boss-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 0.9em; }
+  .sq-boss-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .sq-boss-name { font-size: 1.25em; white-space: nowrap; }
+  .sq-boss-taunt { flex: 1 1 auto; min-width: 0; font-style: italic; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sq-boss-meta { display: flex; gap: 10px; white-space: nowrap; font-weight: 700; }
+  .sq-boss-reward { font-weight: 700; color: #ffd95a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sq-boss-bar { display: flex; height: 20px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: #2f2038; }
+  .sq-boss-bar span { border-right: 1.5px solid var(--ink); transition: width 0.4s ease; }
+  .sq-boss.is-hit .sq-boss-art { animation: sq-hit 0.6s ease; }
+  .sq-boss.is-defeated { background: linear-gradient(90deg, #1f5f49, #2d8a68); }
+  .sq-boss.is-defeated .sq-boss-art { animation: none; transform: rotate(90deg); filter: grayscale(0.8); }
+  .sq-root[data-mode="portrait-half"] .sq-boss { padding: 5px 10px 5px 6px; gap: 8px; }
+  .sq-root[data-mode="portrait-half"] .sq-boss-art { width: 60px; height: 60px; }
+  .sq-root[data-mode="portrait-half"] .sq-boss-info { font-size: 0.8em; gap: 3px; }
+  .sq-root[data-mode="portrait-half"] .sq-boss-bar { height: 14px; }
+  @keyframes sq-bob { 50% { transform: translateY(-4px); } }
+  @keyframes sq-hit { 0%, 100% { transform: none; } 20% { transform: translateX(-9px) rotate(-9deg); filter: brightness(1.8); } 50% { transform: translateX(8px) rotate(8deg); } 75% { transform: translateX(-4px); } }
+
+  /* --- Celebrations --- */
+  .sq-celebrate {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 22px;
+    background: radial-gradient(circle, rgba(245, 183, 0, 0.55), rgba(42, 36, 32, 0.78) 70%);
+    cursor: pointer;
+    animation: sq-fade 0.3s ease;
+  }
+  .sq-cel-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: min(86%, 760px);
+    padding: 22px 36px;
+    background: #fff8e6;
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: 0 8px 0 var(--ink);
+    animation: sq-pop 0.6s cubic-bezier(.2, 1.6, .4, 1);
+  }
+  .sq-cel-card h2 { margin: 10px 0 4px; font-size: 1.9em; }
+  .sq-cel-card p { margin: 0; font-size: 1.15em; }
+  .sq-cel-card small { margin-top: 12px; opacity: 0.6; }
+  .sq-cel-heroes { display: flex; justify-content: center; margin-bottom: -26px; }
+  .sq-doll-cel { width: 110px; height: 165px; flex: 0 1 auto; animation: sq-hop 0.7s ease-in-out infinite alternate; }
+  .sq-doll-cel:nth-child(even) { animation-delay: -0.35s; }
+  .sq-cel-chest { width: 170px; z-index: 1; }
+  .sq-cel-boss { width: 210px; animation: sq-topple 1.3s 0.5s ease-in forwards; }
+  .sq-confetti i { position: absolute; top: -20px; width: 11px; height: 16px; border-radius: 2px; animation: sq-fall 3s linear infinite; }
+  @keyframes sq-fade { from { opacity: 0; } }
+  @keyframes sq-pop { from { transform: scale(0.4); } }
+  @keyframes sq-hop { to { transform: translateY(-16px); } }
+  @keyframes sq-topple { 40% { transform: rotate(-14deg); } 100% { transform: rotate(88deg) translateX(14px); filter: grayscale(0.8); } }
+  @keyframes sq-fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sq-sky *, .sq-boss-art, .sq-boss.is-hit .sq-boss-art, .sq-celebrate, .sq-celebrate * { animation: none !important; }
+    .sq-confetti, .sq-cloud { display: none; }
   }
 
   /* --- Panel Cards (Tasks, Leaderboard, Wardrobe, Tray) --- */

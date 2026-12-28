@@ -1121,6 +1121,9 @@ views:
                   type: custom:skylight-quest-card
                   mode: portrait-half
                   asset_base: /local/skylight-quest/art
+                  weather_entity: weather.home # <--- UPDATE THIS ENTITY
+                  # Calendars shown on the map default to calendar.mom ... calendar.holidays.
+                  # If yours differ, list them here, e.g.  calendars: { mom: calendar.work }
                   card_height: 710px
                   fullscreen_path: family-quest-portrait
                   parents_hash: "#questparents"
@@ -1262,7 +1265,15 @@ views:
                   - entity: input_select.game_player
                   - entity: input_number.game_adjust_amount
                   - entity: input_number.game_todo_points
+                  - entity: input_number.game_castle_bonus
                   - entity: input_number.game_home_unlock_streak
+                  - entity: input_boolean.game_paused
+                  - entity: input_text.game_celebration_light
+                  - type: section
+                    label: Weekly Boss
+                  - entity: input_text.game_boss_reward
+                  - entity: input_number.game_boss_hp
+                  - entity: input_select.game_boss
               - type: horizontal-stack
                 cards:
                   - type: custom:button-card
@@ -1277,7 +1288,7 @@ views:
                         - color: "#2a2420"
                         - font-weight: bold
                   - type: custom:button-card
-                    name: Start New Day (Clear Completed Tasks)
+                    name: Start New Day (Clear Completed & Deal Chores)
                     icon: mdi:weather-sunny
                     tap_action:
                       action: call-service
@@ -1287,6 +1298,20 @@ views:
                         - background-color: "#2d8a68"
                         - color: "#fffaf0"
                         - font-weight: bold
+                  - type: custom:button-card
+                    name: Add Today's Recurring Chores Now
+                    icon: mdi:cards
+                    tap_action:
+                      action: call-service
+                      service: script.game_deal_chores
+                    styles:
+                      card:
+                        - background-color: "#80b1d3"
+                        - color: "#2a2420"
+                        - font-weight: bold
+              - type: todo-list
+                entity: todo.quest_recurring # <--- UPDATE THIS ENTITY
+                title: Quest Recurring — Chore | who | when, e.g. Empty dishwasher | Henry > Liesel | weekdays
               - type: todo-list
                 entity: todo.quest_chores # <--- UPDATE THIS ENTITY
                 title: Quest Chores — e.g. Make bed (5)
@@ -1323,6 +1348,9 @@ views:
           - type: custom:skylight-quest-card
             mode: portrait
             asset_base: /local/skylight-quest/art
+            weather_entity: weather.home # <--- UPDATE THIS ENTITY
+            # Calendars shown on the map default to calendar.mom ... calendar.holidays.
+            # If yours differ, list them here, e.g.  calendars: { mom: calendar.work }
             split_path: family-calendar-portrait
             parents_hash: "#questparents"
           - type: custom:bubble-card
@@ -1340,7 +1368,15 @@ views:
                   - entity: input_select.game_player
                   - entity: input_number.game_adjust_amount
                   - entity: input_number.game_todo_points
+                  - entity: input_number.game_castle_bonus
                   - entity: input_number.game_home_unlock_streak
+                  - entity: input_boolean.game_paused
+                  - entity: input_text.game_celebration_light
+                  - type: section
+                    label: Weekly Boss
+                  - entity: input_text.game_boss_reward
+                  - entity: input_number.game_boss_hp
+                  - entity: input_select.game_boss
               - type: horizontal-stack
                 cards:
                   - type: custom:button-card
@@ -1355,7 +1391,7 @@ views:
                         - color: "#2a2420"
                         - font-weight: bold
                   - type: custom:button-card
-                    name: Start New Day (Clear Completed Tasks)
+                    name: Start New Day (Clear Completed & Deal Chores)
                     icon: mdi:weather-sunny
                     tap_action:
                       action: call-service
@@ -1365,6 +1401,20 @@ views:
                         - background-color: "#2d8a68"
                         - color: "#fffaf0"
                         - font-weight: bold
+                  - type: custom:button-card
+                    name: Add Today's Recurring Chores Now
+                    icon: mdi:cards
+                    tap_action:
+                      action: call-service
+                      service: script.game_deal_chores
+                    styles:
+                      card:
+                        - background-color: "#80b1d3"
+                        - color: "#2a2420"
+                        - font-weight: bold
+              - type: todo-list
+                entity: todo.quest_recurring # <--- UPDATE THIS ENTITY
+                title: Quest Recurring — Chore | who | when, e.g. Empty dishwasher | Henry > Liesel | weekdays
               - type: todo-list
                 entity: todo.quest_chores # <--- UPDATE THIS ENTITY
                 title: Quest Chores — e.g. Make bed (5)
