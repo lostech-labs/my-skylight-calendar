@@ -55,12 +55,12 @@ const LANDMARKS = {
 
 // Weekly bosses, keyed by the options of input_select.game_boss
 const BOSSES = {
-  "Sock Goblin":     { art: "b_sck.svg", taunt: "Finders keepers! Every second sock is mine." },
-  "Dust Bunny King": { art: "b_dst.svg", taunt: "Bow before the fluff beneath your beds!" },
-  "Laundry Golem":   { art: "b_lnd.svg", taunt: "Each unfolded shirt makes me stronger." },
-  "Crumb Kraken":    { art: "b_krk.svg", taunt: "Eight arms, and not one of them sweeps." },
+  "Sock Goblin":     { art: "b_sck.png", taunt: "Finders keepers! Every second sock is mine." },
+  "Dust Bunny King": { art: "b_dst.png", taunt: "Bow before the fluff beneath your beds!" },
+  "Laundry Golem":   { art: "b_lnd.png", taunt: "Each unfolded shirt makes me stronger." },
+  "Crumb Kraken":    { art: "b_krk.png", taunt: "Eight arms, and not one of them sweeps." },
 };
-const DEFAULT_BOSS = { art: "b_sck.svg", taunt: "You'll never tidy me away!" };
+const DEFAULT_BOSS = { art: "b_sck.png", taunt: "You'll never tidy me away!" };
 
 // Lamp posts and windows painted on the maps, in % of the artwork. Lit after dark.
 const LANDSCAPE_LAMPS = [
@@ -80,19 +80,19 @@ const PORTRAIT_SIGNS = [[83, 60], [83, 68.5], [83, 77], [83, 85.5], [83, 94]];
 
 // What a calendar event becomes in the story. First match wins.
 const EVENT_KINDS = [
-  { re: /birthday|\bb-?day\b/i,                                         icon: "🎂", place: "Birthday Bunting" },
-  { re: /dentist|orthodont|doctor|\bdr\b|appointment|check-?up|clinic|vet\b/i, icon: "🧌", place: "Troll Bridge" },
-  { re: /soccer|football|baseball|basketball|hockey|swim|gym|tennis|practice|match|\bgame\b|karate|dance|ballet/i, icon: "🏟️", place: "Tournament Field" },
-  { re: /piano|violin|guitar|music|choir|band|concert|recital|theat/i,   icon: "🎻", place: "Bard's Stage" },
-  { re: /school|class|homework|exam|test\b|lesson|tutor|library|study/i, icon: "📜", place: "Scroll Tower" },
-  { re: /party|sleepover|play ?date|celebrat|movie/i,                    icon: "🎪", place: "Festival Tent" },
-  { re: /flight|airport|trip|travel|vacation|train|camp/i,               icon: "🐉", place: "Dragon Flight" },
-  { re: /dinner|lunch|breakfast|brunch|restaurant|bbq/i,                 icon: "🍖", place: "Royal Feast" },
-  { re: /meeting|work|call|office|shift/i,                               icon: "⚔️", place: "War Council" },
-  { re: /shop|store|grocer|pick ?up|errand/i,                            icon: "🛒", place: "Market Square" },
-  { re: /church|mass|temple|mosque|synagogue/i,                          icon: "🔔", place: "Bell Chapel" },
+  { re: /birthday|\bb-?day\b/i,                                         icon: "e_cake.png", place: "Birthday Bunting" },
+  { re: /dentist|orthodont|doctor|\bdr\b|appointment|check-?up|clinic|vet\b/i, icon: "e_troll.png", place: "Troll Bridge" },
+  { re: /soccer|football|baseball|basketball|hockey|swim|gym|tennis|practice|match|\bgame\b|karate|dance|ballet/i, icon: "e_shield.png", place: "Tournament Field" },
+  { re: /piano|violin|guitar|music|choir|band|concert|recital|theat/i,   icon: "e_lute.png", place: "Bard's Stage" },
+  { re: /school|class|homework|exam|test\b|lesson|tutor|library|study/i, icon: "e_scroll.png", place: "Scroll Tower" },
+  { re: /party|sleepover|play ?date|celebrat|movie/i,                    icon: "e_tent.png", place: "Festival Tent" },
+  { re: /flight|airport|trip|travel|vacation|train|camp/i,               icon: "p_drg.png", place: "Dragon Flight" },
+  { re: /dinner|lunch|breakfast|brunch|restaurant|bbq/i,                 icon: "e_roast.png", place: "Royal Feast" },
+  { re: /meeting|work|call|office|shift/i,                               icon: "e_swords.png", place: "War Council" },
+  { re: /shop|store|grocer|pick ?up|errand/i,                            icon: "e_basket.png", place: "Market Square" },
+  { re: /church|mass|temple|mosque|synagogue/i,                          icon: "e_bell.png", place: "Bell Chapel" },
 ];
-const DEFAULT_KIND = { icon: "🚩", place: "Waypoint" };
+const DEFAULT_KIND = { icon: "e_flag.png", place: "Waypoint" };
 
 // Weather entity state -> what the sky over the map does
 const WEATHER = {
@@ -507,7 +507,7 @@ class SkylightQuestCard extends HTMLElement {
             end: end.getTime(),
             allDay: dateOnly || start < dayStart,
             birthday: kind === EVENT_KINDS[0],
-            icon: owner === "holidays" ? "🎉" : kind.icon,
+            icon: owner === "holidays" ? "e_star.png" : kind.icon,
             place: owner === "holidays" ? "Holiday" : kind.place,
             owners: [owner],
           });
@@ -550,7 +550,7 @@ class SkylightQuestCard extends HTMLElement {
     if (!ev) return;
     const who = joinNames(ev.owners.map((o) => this._ownerLook(o).name));
     const when = ev.allDay ? "all day" : `${this._formatTime(ev.start)} – ${this._formatTime(ev.end)}`;
-    this._showToast(`${ev.icon} ${ev.place}: ${ev.summary} · ${who} · ${when}${ev.location ? ` · ${ev.location}` : ""}`, "muted");
+    this._showToast(`${ev.place}: ${ev.summary} · ${who} · ${when}${ev.location ? ` · ${ev.location}` : ""}`, "muted");
   }
 
   _renderSky(isPortrait) {
@@ -562,14 +562,10 @@ class SkylightQuestCard extends HTMLElement {
     const fx = wx.fx.filter((f) => f !== "sun" || phase === "day");
 
     const clouds = Array.from({ length: wx.clouds || 0 }, (_, i) => {
-      const dark = fx.includes("storm") ? "#7d7a8c" : fx.includes("grey") ? "#cfc9d2" : "#fffaf0";
       // A negative delay from the clock keeps clouds in place when the card re-renders
       const secs = 90 + i * 34;
       const delay = -((Date.now() / 1000 + i * 41) % secs);
-      return `<svg class="sq-cloud" viewBox="0 0 120 56" style="top:${[4, 11, 1, 15][i]}%; width:${[15, 11, 18, 12][i]}%; animation-duration:${secs}s; animation-delay:${delay.toFixed(1)}s;">
-        <path d="M22 50q-18 0-18-15t17-14q3-18 24-17 13 0 19 11 8-8 20-3 11 4 11 15 20-1 20 12 0 11-16 11z" fill="${dark}" stroke="#2a2420" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M30 30q6-9 16-6M66 26q8-5 15 1" fill="none" stroke="#2a2420" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>
-      </svg>`;
+      return `<img class="sq-cloud" src="${escHtml(this._art(`cloud${(i % 3) + 1}.png`))}" alt="" style="top:${[4, 12, 1, 16][i]}%; width:${[17, 12, 21, 14][i]}%; animation-duration:${secs}s; animation-delay:${delay.toFixed(1)}s;" />`;
     }).join("");
 
     const glows = phase === "day" ? "" : [
@@ -592,17 +588,9 @@ class SkylightQuestCard extends HTMLElement {
   }
 
   _renderBunting(isPortrait) {
-    // Strung between the castle towers; the viewBox matches the artwork's proportions
-    const [vb, x0, x1, y] = isPortrait ? ["0 0 864 1152", 486, 640, 192] : ["0 0 1344 756", 1052, 1180, 138];
-    const colors = ["#c94032", "#f5b700", "#2d8a68", "#80b1d3", "#fccde5", "#e58a3c", "#cab2d6"];
-    const n = colors.length;
-    const at = (t) => [x0 + (x1 - x0) * t, y + 70 * t * (1 - t) * 2];
-    const flags = colors.map((c, i) => {
-      const [ax, ay] = at(i / n);
-      const [bx, by] = at((i + 1) / n);
-      return `<path d="M${ax} ${ay}L${bx} ${by}L${(ax + bx) / 2} ${(ay + by) / 2 + 24}z" fill="${c}" stroke="#2a2420" stroke-width="2.5" stroke-linejoin="round"/>`;
-    }).join("");
-    return `<svg class="sq-bunting" viewBox="${vb}" preserveAspectRatio="none">${flags}</svg>`;
+    // Strung between the castle towers
+    const [file, x, y, w] = isPortrait ? ["bunting-portrait.png", 56.2, 16.4, 18.4] : ["bunting-landscape.png", 78.4, 17.6, 9.6];
+    return `<img class="sq-bunting" src="${escHtml(this._art(file))}" alt="" style="left:${x}%; top:${y}%; width:${w}%;" />`;
   }
 
   _renderEventSigns(isPortrait) {
@@ -622,9 +610,9 @@ class SkylightQuestCard extends HTMLElement {
       const dots = ev.owners.map((o) => `<i style="background:${this._ownerLook(o).color}"></i>`).join("");
       return `
         <button class="sq-sign ${cls}" data-action="show-event" data-idx="${idx}"
-                style="left:${slots[i][0]}%; top:${slots[i][1]}%; --p-col:${this._ownerLook(ev.owners[0]).color};"
+                style="left:${slots[i][0]}%; top:${slots[i][1]}%;"
                 title="${escHtml(`${ev.place}: ${ev.summary}`)}">
-          <span class="sq-sign-icon">${ev.icon}</span>
+          <img class="sq-sign-icon" src="${escHtml(this._art(ev.icon))}" alt="" />
           <span class="sq-sign-text">
             <span class="sq-sign-time">${escHtml(this._formatTime(ev.start))}${dots}</span>
             <span class="sq-sign-name">${escHtml(ev.summary)}</span>
@@ -635,7 +623,7 @@ class SkylightQuestCard extends HTMLElement {
 
     const allDay = indexed.filter(({ ev }) => ev.allDay);
     let chips = allDay.slice(0, 2)
-      .map(({ ev, idx }) => `<button class="sq-map-chip" data-action="show-event" data-idx="${idx}">${ev.icon} ${escHtml(ev.summary)}</button>`)
+      .map(({ ev, idx }) => `<button class="sq-map-chip" data-action="show-event" data-idx="${idx}"><img src="${escHtml(this._art(ev.icon))}" alt="" />${escHtml(ev.summary)}</button>`)
       .join("");
     const hidden = timed.length - shown.length + Math.max(0, allDay.length - 2);
     if (hidden > 0) chips += `<span class="sq-map-chip">+${hidden} more today</span>`;
@@ -693,7 +681,7 @@ class SkylightQuestCard extends HTMLElement {
       const bonus = Number(s["input_number.game_castle_bonus"]?.state) || 0;
       inner = `
         <div class="sq-cel-heroes">${heroes.map((p) => this._renderPaperDoll(this._getPlayerStats(p.key).equipped, "cel", p.color)).join("")}</div>
-        <img class="sq-cel-chest" src="${escHtml(this._art("chest.svg"))}" alt="" />
+        <img class="sq-cel-chest" src="${escHtml(this._art("chest.png"))}" alt="" />
         <h2>${escHtml(joinNames(heroes.map((p) => p.name)))} reached Chore Castle!</h2>
         <p>Every task done today${bonus > 0 ? ` · <strong>+${bonus} ★</strong> castle treasure${heroes.length > 1 ? " each" : ""}` : ""}</p>
       `;
@@ -916,6 +904,15 @@ class SkylightQuestCard extends HTMLElement {
   _art(file) {
     const base = String(this._config.asset_base || "/local/skylight-quest/art").replace(/\/+$/, "");
     return `${base}/${file}`;
+  }
+
+  // Painted textures used from the stylesheet. Resolved against the page, because
+  // a relative url() inside a custom property has no reliable base.
+  _artVars() {
+    const files = { sign: "sign.png", "sign-next": "sign-next.png", rain: "wx-rain.png", snow: "wx-snow.png", wind: "wx-wind.png", peaks: "quest-map-landscape.jpg" };
+    return Object.entries(files)
+      .map(([k, f]) => ` --art-${k}: url('${escHtml(new URL(this._art(f), document.baseURI).href)}');`)
+      .join("");
   }
 
   _selectPlayer(key) {
@@ -1809,7 +1806,7 @@ class SkylightQuestCard extends HTMLElement {
     }
     this.shadowRoot.querySelector(".sq-mount").innerHTML = `
       <ha-card class="sq-card">
-        <div class="sq-root" data-mode="${escHtml(mode)}" style="${heightStyle}">
+        <div class="sq-root" data-mode="${escHtml(mode)}" style="${heightStyle}${this._artVars()}">
           ${this._renderTopBar(activePlayer, activeStats, unlockStreak)}
           <main class="sq-main">${bodyHtml}</main>
           <div class="sq-toast-slot"></div>
@@ -2402,7 +2399,8 @@ const STYLES = `
   button.sq-map-chip { pointer-events: auto; cursor: pointer; }
 
   /* --- Living map: sky, weather, lamps --- */
-  .sq-sky, .sq-bunting { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .sq-sky { position: absolute; inset: 0; pointer-events: none; }
+  .sq-bunting { position: absolute; }
   /* Weather stays inside the painted ink border */
   .sq-sky-clip { position: absolute; inset: 3.2% 2% 3.4%; overflow: hidden; border-radius: 6px; }
   .is-portrait .sq-sky-clip { inset: 1.6% 2.2% 1.8%; }
@@ -2423,23 +2421,13 @@ const STYLES = `
       rgba(240, 240, 245, 0.38);
     animation: sq-drift 16s ease-in-out infinite alternate;
   }
-  .sq-fx-rain, .sq-fx-rain2 {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%23dff1ff' stroke-width='2.4' stroke-linecap='round' opacity='.85'%3E%3Cpath d='M14 6l-5 18M52 34l-5 18M96 12l-5 18M30 72l-5 18M76 84l-5 18M112 62l-5 18'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 120px 120px;
-    animation: sq-rain 0.75s linear infinite;
-  }
-  .sq-fx-rain2 { background-size: 80px 80px; animation: sq-rain2 0.4s linear infinite; opacity: 0.7; }
-  .sq-fx-snow {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='%23fff' stroke='%238fa3c4' stroke-width='.8'%3E%3Ccircle cx='128' cy='163' r='2.2'/%3E%3Ccircle cx='210' cy='253' r='3'/%3E%3Ccircle cx='54' cy='42' r='2.2'/%3E%3Ccircle cx='213' cy='289' r='3.6'/%3E%3Ccircle cx='38' cy='121' r='5.6'/%3E%3Ccircle cx='282' cy='192' r='3.6'/%3E%3Ccircle cx='96' cy='62' r='3.6'/%3E%3Ccircle cx='117' cy='21' r='3.6'/%3E%3Ccircle cx='147' cy='107' r='3'/%3E%3Ccircle cx='166' cy='156' r='3.6'/%3E%3Ccircle cx='52' cy='180' r='4.6'/%3E%3Ccircle cx='267' cy='135' r='3'/%3E%3Ccircle cx='134' cy='250' r='3.6'/%3E%3Ccircle cx='53' cy='288' r='3.6'/%3E%3Ccircle cx='11' cy='157' r='5.6'/%3E%3Ccircle cx='167' cy='268' r='3'/%3E%3Ccircle cx='219' cy='224' r='5.6'/%3E%3Ccircle cx='155' cy='228' r='4.6'/%3E%3Ccircle cx='90' cy='127' r='3.6'/%3E%3Ccircle cx='140' cy='30' r='2.2'/%3E%3Ccircle cx='31' cy='244' r='3.6'/%3E%3Ccircle cx='273' cy='281' r='4.6'/%3E%3Ccircle cx='183' cy='82' r='3'/%3E%3Ccircle cx='42' cy='219' r='3'/%3E%3Ccircle cx='233' cy='149' r='3'/%3E%3Ccircle cx='190' cy='231' r='5.6'/%3E%3Ccircle cx='172' cy='109' r='3.6'/%3E%3Ccircle cx='59' cy='39' r='3'/%3E%3Ccircle cx='150' cy='129' r='2.2'/%3E%3Ccircle cx='177' cy='98' r='3.6'/%3E%3Ccircle cx='243' cy='21' r='2.2'/%3E%3Ccircle cx='190' cy='50' r='3.6'/%3E%3Ccircle cx='175' cy='17' r='3.6'/%3E%3Ccircle cx='155' cy='172' r='3'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 300px 300px;
-    animation: sq-snow 11s linear infinite;
-  }
-  .sq-fx-wind {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='220'%3E%3Cg fill='none' stroke='%23fffaf0' stroke-width='3' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M10 40h110q26 0 22-18-6-14-20-6M170 110h130q24 2 20 20-6 12-18 5M60 180h90M330 60h60'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 420px 220px;
-    animation: sq-wind 5s linear infinite;
-  }
+  .sq-fx-rain, .sq-fx-rain2 { background-image: var(--art-rain); background-size: 260px 260px; animation: sq-rain 1s linear infinite; }
+  .sq-fx-rain2 { background-size: 190px 190px; animation: sq-rain2 0.6s linear infinite; opacity: 0.75; }
+  .sq-fx-snow { background-image: var(--art-snow); background-size: 300px 300px; animation: sq-snow 11s linear infinite; }
+  .sq-fx-wind { background-image: var(--art-wind); background-size: 480px 260px; animation: sq-wind 6s linear infinite; }
   .sq-fx-bolt { background: #f4f0ff; opacity: 0; animation: sq-bolt 7s linear infinite; }
+  .sq-sky-clip:has(.sq-fx-grey) .sq-cloud { filter: brightness(0.86) saturate(0.8); }
+  .sq-sky-clip:has(.sq-fx-storm) .sq-cloud { filter: brightness(0.6) saturate(0.9); }
   .sq-cloud { position: absolute; left: -20%; animation: sq-cloud linear infinite; }
   .sq-lamp {
     position: absolute;
@@ -2455,10 +2443,10 @@ const STYLES = `
 
   @keyframes sq-breathe { 50% { opacity: 0.6; } }
   @keyframes sq-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
-  @keyframes sq-rain { to { background-position: -33px 120px; } }
-  @keyframes sq-rain2 { to { background-position: -22px 80px; } }
-  @keyframes sq-snow { to { background-position: 60px 300px; } }
-  @keyframes sq-wind { to { background-position: 420px 0; } }
+  @keyframes sq-rain { to { background-position: 0 260px; } }
+  @keyframes sq-rain2 { to { background-position: 0 190px; } }
+  @keyframes sq-snow { to { background-position: 0 300px; } }
+  @keyframes sq-wind { to { background-position: 480px 0; } }
   @keyframes sq-bolt { 0%, 91%, 94%, 100% { opacity: 0; } 92% { opacity: 0.4; } 95.5% { opacity: 0.25; } }
   @keyframes sq-cloud { to { left: 115%; } }
   @keyframes sq-flicker { 50% { opacity: 0.72; } }
@@ -2468,33 +2456,43 @@ const STYLES = `
     position: absolute;
     transform: translate(-50%, -50%);
     z-index: 2;
-    width: 14.5%;
+    width: 16%;
     min-width: 0;
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 7px 4px 5px;
-    border: 2px solid var(--ink);
-    border-left: 8px solid var(--p-col);
-    border-radius: 9px;
-    background: #f7e6c4;
-    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.35);
+    padding: 5px 10px 5px 12px;
+    border: 0;
+    background: none;
+    isolation: isolate;
     font-family: inherit;
     color: var(--ink);
     text-align: left;
     cursor: pointer;
   }
+  /* A painted plank; the posts hang below the button */
+  .sq-sign::before {
+    content: "";
+    position: absolute;
+    inset: -5px -2px -32%;
+    z-index: -1;
+    background: var(--art-sign) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 2px 2px rgba(20, 15, 20, 0.35));
+  }
   .sq-map-stage.is-portrait .sq-sign { width: 27%; }
-  .sq-sign-icon { font-size: 1.25em; line-height: 1; flex: 0 0 auto; }
+  .sq-sign-icon { width: 29px; height: 29px; object-fit: contain; flex: 0 0 auto; }
+  .sq-map-chip img { width: 20px; height: 20px; margin: -3px 0; object-fit: contain; }
   .sq-sign-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
   .sq-sign-time { display: flex; align-items: center; gap: 3px; font-size: 0.78em; font-weight: 700; white-space: nowrap; }
-  .sq-sign-time i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--ink); }
+  .sq-sign-time i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); }
   .sq-sign-name { font-size: 0.9em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sq-sign.is-past { opacity: 0.55; }
+  .sq-sign.is-past { opacity: 0.62; }
   .sq-sign.is-past .sq-sign-name { text-decoration: line-through; }
-  .sq-sign.is-next { background: #fff3cc; box-shadow: 0 0 0 3px var(--gold), 0 3px 7px rgba(0, 0, 0, 0.4); }
-  .sq-root[data-mode="portrait-half"] .sq-sign { padding: 2px 4px; border-left-width: 5px; gap: 3px; }
-  .sq-root[data-mode="portrait-half"] .sq-sign-icon { font-size: 1em; }
+  .sq-sign.is-next { z-index: 3; }
+  .sq-sign.is-next::before { background-image: var(--art-sign-next); }
+  .sq-root[data-mode="portrait-half"] .sq-sign { padding: 1px 6px; gap: 3px; }
+  .sq-root[data-mode="portrait-half"] .sq-sign::before { inset: -4px -3px -34%; }
+  .sq-root[data-mode="portrait-half"] .sq-sign-icon { width: 20px; height: 20px; }
   .sq-root[data-mode="portrait-half"] .sq-sign-name,
   .sq-root[data-mode="portrait-half"] .sq-sign-time i { display: none; }
 
@@ -2503,27 +2501,30 @@ const STYLES = `
     flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 8px 14px 8px 10px;
-    background: linear-gradient(90deg, #4a3357, #6b4668);
+    gap: 14px;
+    padding: 6px 16px 6px 12px;
+    /* The painted mountains by Chore Castle, darkened towards the text */
+    background:
+      linear-gradient(90deg, rgba(52, 28, 62, 0) 0, rgba(52, 28, 62, 0.78) 170px, rgba(52, 28, 62, 0.86)),
+      var(--art-peaks) 94% 30% / 230% auto;
     color: #fff6e4;
     border: 2.5px solid var(--ink);
     border-radius: 16px;
   }
-  .sq-boss-art { width: 92px; height: 92px; flex: 0 0 auto; filter: drop-shadow(0 0 1px #fff6e4) drop-shadow(0 0 1px #fff6e4); animation: sq-bob 3s ease-in-out infinite; }
+  .sq-boss-art { width: 112px; height: 112px; margin: -4px 0; flex: 0 0 auto; animation: sq-bob 3s ease-in-out infinite; }
   .sq-boss-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 0.9em; }
   .sq-boss-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
   .sq-boss-name { font-size: 1.25em; white-space: nowrap; }
-  .sq-boss-taunt { flex: 1 1 auto; min-width: 0; font-style: italic; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sq-boss-taunt { flex: 1 1 auto; min-width: 0; font-style: italic; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sq-boss-meta { display: flex; gap: 10px; white-space: nowrap; font-weight: 700; }
-  .sq-boss-reward { font-weight: 700; color: #ffd95a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sq-boss-bar { display: flex; height: 20px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: #2f2038; }
+  .sq-boss-reward { font-weight: 700; color: #ffd98a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sq-boss-bar { display: flex; height: 20px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: rgba(246, 235, 212, 0.28); }
   .sq-boss-bar span { border-right: 1.5px solid var(--ink); transition: width 0.4s ease; }
   .sq-boss.is-hit .sq-boss-art { animation: sq-hit 0.6s ease; }
-  .sq-boss.is-defeated { background: linear-gradient(90deg, #1f5f49, #2d8a68); }
-  .sq-boss.is-defeated .sq-boss-art { animation: none; transform: rotate(90deg); filter: grayscale(0.8); }
-  .sq-root[data-mode="portrait-half"] .sq-boss { padding: 5px 10px 5px 6px; gap: 8px; }
-  .sq-root[data-mode="portrait-half"] .sq-boss-art { width: 60px; height: 60px; }
+  .sq-boss.is-defeated { background: linear-gradient(90deg, rgba(31, 95, 73, 0.35), rgba(31, 95, 73, 0.9) 170px), var(--art-peaks) 94% 30% / 230% auto; }
+  .sq-boss.is-defeated .sq-boss-art { animation: none; transform: rotate(84deg) scale(0.86); filter: saturate(0.45); }
+  .sq-root[data-mode="portrait-half"] .sq-boss { padding: 4px 10px 4px 6px; gap: 8px; }
+  .sq-root[data-mode="portrait-half"] .sq-boss-art { width: 74px; height: 74px; }
   .sq-root[data-mode="portrait-half"] .sq-boss-info { font-size: 0.8em; gap: 3px; }
   .sq-root[data-mode="portrait-half"] .sq-boss-bar { height: 14px; }
   @keyframes sq-bob { 50% { transform: translateY(-4px); } }
@@ -2563,13 +2564,13 @@ const STYLES = `
   .sq-cel-heroes { display: flex; justify-content: center; margin-bottom: -26px; }
   .sq-doll-cel { width: 110px; height: 165px; flex: 0 1 auto; animation: sq-hop 0.7s ease-in-out infinite alternate; }
   .sq-doll-cel:nth-child(even) { animation-delay: -0.35s; }
-  .sq-cel-chest { width: 170px; z-index: 1; }
-  .sq-cel-boss { width: 210px; animation: sq-topple 1.3s 0.5s ease-in forwards; }
+  .sq-cel-chest { width: 210px; z-index: 1; }
+  .sq-cel-boss { width: 260px; animation: sq-topple 1.3s 0.5s ease-in forwards; }
   .sq-confetti i { position: absolute; top: -20px; width: 11px; height: 16px; border-radius: 2px; animation: sq-fall 3s linear infinite; }
   @keyframes sq-fade { from { opacity: 0; } }
   @keyframes sq-pop { from { transform: scale(0.4); } }
   @keyframes sq-hop { to { transform: translateY(-16px); } }
-  @keyframes sq-topple { 40% { transform: rotate(-14deg); } 100% { transform: rotate(88deg) translateX(14px); filter: grayscale(0.8); } }
+  @keyframes sq-topple { 40% { transform: rotate(-14deg); } 100% { transform: rotate(88deg) translateX(14px); filter: saturate(0.45); } }
   @keyframes sq-fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
 
   @media (prefers-reduced-motion: reduce) {
