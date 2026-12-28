@@ -114,7 +114,7 @@ const WEATHER = {
 };
 
 // Raise this when pictures change, so browsers fetch them again
-const ART_VERSION = 3;
+const ART_VERSION = 4;
 
 const EVENT_REFRESH_MS = 5 * 60 * 1000;
 const SEEN_KEY = "skylight_quest_seen_v1";
@@ -300,8 +300,41 @@ const FIT = {
 // Gear carried in front of the hand instead of gripped by it
 const GEAR_IN_FRONT = new Set(["g_spg", "g_shd", "g_bok"]);
 
-// A helper holds 255 characters (42 items), so what someone owns is spread over three
-const OWNED_FIELDS = ["owned", "owned_2", "owned_3"];
+// --- Epic style: each person can switch from the storybook to collectible full-art cards ---
+// face: middle of the face and width of the round portrait, in % of the picture
+const CHAMPIONS = [
+  { id: "k_wld", slot: "k", name: "Marcher of the Wilds", cost: 0,   face: [49, 15, 46], desc: "He crossed the burning steppe with one sword and no map." },
+  { id: "k_oth", slot: "k", name: "Oathblade Warden",     cost: 120, face: [54, 18, 46], desc: "He swore to hold the pass. No one has ever tested it twice." },
+];
+
+const FRAMES = [
+  { id: "f_irn", slot: "f", name: "Wrought Iron",  cost: 0,   desc: "Plain, black and unbreakable." },
+  { id: "f_brz", slot: "f", name: "Old Bronze",    cost: 40,  desc: "Dug out of a barrow that should have stayed shut." },
+  { id: "f_slv", slot: "f", name: "Moonsilver",    cost: 60,  desc: "It only tarnishes when someone lies." },
+  { id: "f_frs", slot: "f", name: "Frostbound",    cost: 80,  desc: "Cut from ice that has never seen a summer." },
+  { id: "f_emb", slot: "f", name: "Emberforged",   cost: 90,  desc: "Still warm from the mountain's heart." },
+  { id: "f_gld", slot: "f", name: "Dragon Gold",   cost: 110, desc: "Its last owner had wings and a temper." },
+  { id: "f_vod", slot: "f", name: "Voidtouched",   cost: 130, desc: "Look too long and it looks back." },
+  { id: "f_stm", slot: "f", name: "Stormglass",    cost: 150, desc: "Lightning, caught and polished." },
+];
+
+const TITLES = [
+  { id: "t_wan", slot: "t", name: "the Wanderer",       cost: 20,  desc: "For those who do not mind the long way round." },
+  { id: "t_unb", slot: "t", name: "the Unbroken",       cost: 30,  desc: "Fell seven times. Stood up eight." },
+  { id: "t_asw", slot: "t", name: "Ashwalker",          cost: 40,  desc: "Went through the fire, not around it." },
+  { id: "t_oth", slot: "t", name: "Oathkeeper",         cost: 45,  desc: "Said it. Did it." },
+  { id: "t_wlf", slot: "t", name: "Wolf of the North",  cost: 50,  desc: "Winter knows this name." },
+  { id: "t_run", slot: "t", name: "Runebearer",         cost: 55,  desc: "Reads what others only step over." },
+  { id: "t_nwt", slot: "t", name: "of the Last Watch", cost: 60, desc: "Awake so that the rest can sleep." },
+  { id: "t_shd", slot: "t", name: "Shadowbane",         cost: 70,  desc: "Darkness keeps a respectful distance." },
+  { id: "t_stm", slot: "t", name: "Stormborn",          cost: 85,  desc: "Arrived with the thunder and never quite left." },
+  { id: "t_drg", slot: "t", name: "Dragonsworn",        cost: 100, desc: "There was a bargain. Nobody asks about it." },
+  { id: "t_kng", slot: "t", name: "Kingmaker",          cost: 120, desc: "Has no crown. Decides who does." },
+  { id: "t_leg", slot: "t", name: "the Living Legend",  cost: 150, desc: "The songs are, for once, too modest." },
+];
+
+// A helper holds 255 characters (42 items), so what someone owns is spread over four
+const OWNED_FIELDS = ["owned", "owned_2", "owned_3", "owned_4"];
 const MAX_DECOR = 20; // what fits in the 255 characters of a room layout
 
 const SHOP_CATS = [
@@ -312,6 +345,17 @@ const SHOP_CATS = [
   { id: "d", icon: "sofa",   label: "Decor",    items: DECOR },
   { id: "r", icon: "gift",   label: "Rewards",  items: [] },
 ];
+
+const EPIC_CATS = [
+  { id: "k", icon: "crown",    label: "Champions", items: CHAMPIONS },
+  { id: "f", icon: "sparkle",  label: "Frames",    items: FRAMES },
+  { id: "t", icon: "medal",    label: "Titles",    items: TITLES },
+  ...SHOP_CATS.slice(4),
+];
+const isEpic = (stats) => stats.equipped.s === "e";
+const catsFor = (stats) => (isEpic(stats) ? EPIC_CATS : SHOP_CATS);
+const WORN = new Set(["c", "h", "g", "p", "k", "f", "t"]); // slots that can be tried on
+const ALWAYS_ON = { c: "c_vil", k: "k_wld", f: "f_irn" };   // slots that are never empty; free from the start
 
 // Places to try, in order, when a piece's usual spot in the room is taken
 const ROOM_SPOTS = {
@@ -340,16 +384,18 @@ function freeSpot(def, placed) {
   return { id: def.id, x: best.x, y: best.y };
 }
 
-const ALL_ITEMS = [...COSTUMES, ...HATS, ...GEAR, ...COMPANIONS, ...DECOR];
+const ALL_ITEMS = [...COSTUMES, ...HATS, ...GEAR, ...COMPANIONS, ...DECOR, ...CHAMPIONS, ...FRAMES, ...TITLES];
 const ITEM_BY_ID = Object.fromEntries(ALL_ITEMS.map((item) => [item.id, item]));
 
 function parseEquipped(raw) {
-  const res = { c: "c_vil", h: "", g: "", p: "", b: "" };
+  const res = { h: "", g: "", p: "", t: "", b: "", s: "", ...ALWAYS_ON };
   if (!raw || raw === "unknown" || raw === "unavailable") return res;
   for (const part of String(raw).split(";")) {
     const [k, v] = part.split("=");
     if (k === "b") {
       if (v === "g" || v === "b") res.b = v;
+    } else if (k === "s") {
+      if (v === "e") res.s = v;
     } else if (k && k in res && v && ITEM_BY_ID[v]) {
       res[k] = v;
     }
@@ -359,7 +405,7 @@ function parseEquipped(raw) {
 }
 
 function parseOwned(raw) {
-  const set = new Set(["c_vil"]);
+  const set = new Set(Object.values(ALWAYS_ON));
   if (!raw || raw === "unknown" || raw === "unavailable") return set;
   for (const part of String(raw).split(",")) {
     const id = part.trim();
@@ -856,6 +902,7 @@ class SkylightQuestCard extends HTMLElement {
     if (!slot) return;
     const c = (this._celebrating = this._celebrations.shift());
     const s = this._hass?.states || {};
+    const epic = c.type === "castle" && c.keys.every((k) => isEpic(this._getPlayerStats(k)));
 
     let inner = "";
     if (c.type === "castle") {
@@ -881,7 +928,7 @@ class SkylightQuestCard extends HTMLElement {
       `<i style="left:${(Math.random() * 100).toFixed(1)}%; background:${colors[i % colors.length]}; --dx:${(Math.random() * 160 - 80).toFixed(0)}px; --r:${(Math.random() * 1080 - 540).toFixed(0)}deg; animation-delay:${(Math.random() * 1.6).toFixed(2)}s; animation-duration:${(2.6 + Math.random() * 2).toFixed(2)}s;"></i>`
     ).join("");
 
-    slot.innerHTML = `<div class="sq-celebrate" role="status"><div class="sq-confetti" aria-hidden="true">${confetti}</div><div class="sq-cel-card">${inner}<small>Tap to continue</small></div></div>`;
+    slot.innerHTML = `<div class="sq-celebrate" role="status"><div class="sq-confetti" aria-hidden="true">${confetti}</div><div class="sq-cel-card ${epic ? "is-epic" : ""}">${inner}<small>Tap to continue</small></div></div>`;
     slot.firstElementChild.addEventListener("click", () => this._endCelebration());
     this._celebrateTimer = setTimeout(() => this._endCelebration(), 9000);
     this._playFanfare(c.type === "boss");
@@ -997,6 +1044,8 @@ class SkylightQuestCard extends HTMLElement {
     const owned = parseOwned(OWNED_FIELDS.map((f) => s[`input_text.${key}_${f}`]?.state || "").join(","));
     const equipped = parseEquipped(s[`input_text.${key}_equipped`]?.state);
     equipped.b = equipped.b || PLAYERS.find((p) => p.key === key)?.body || "b";
+    equipped.name = PLAYERS.find((p) => p.key === key)?.name || "";
+    equipped.level = Math.floor(lifetime / 100) + 1;
     const roomRaw = s[`input_text.${key}_room`]?.state || "";
     const room =
       this._localRoom && this._localRoom.player === key
@@ -1200,7 +1249,7 @@ class SkylightQuestCard extends HTMLElement {
       item_id: itemId,
     });
     const item = ITEM_BY_ID[itemId];
-    this._showToast(slot === "b" ? `${pObj.name} looks ready for adventure!` : item ? `Equipped ${item.name}` : "Removed accessory", "emerald");
+    this._showToast(slot === "s" ? (itemId ? `${pObj.name} enters the realm.` : `${pObj.name} is back in the storybook.`) : slot === "b" ? `${pObj.name} looks ready for adventure!` : item ? `Equipped ${item.name}` : "Removed accessory", "emerald");
   }
 
   async _redeemReward(rewardLabel) {
@@ -1340,18 +1389,55 @@ class SkylightQuestCard extends HTMLElement {
     `;
   }
 
+  // Fonts have to be registered on the page, not in the shadow root
+  _loadEpicFont() {
+    if (this._epicFont || typeof FontFace === "undefined") return;
+    this._epicFont = new FontFace("Quest Cinzel", `url("${new URL(this._art("epic/cinzel-700.woff2"), document.baseURI).href}")`, { weight: "700" });
+    this._epicFont.load().then((f) => document.fonts.add(f)).catch(() => {});
+  }
+
   // Head and hat only, for round badges
   _renderFace(equipped) {
+    if (equipped.s === "e") {
+      const [x, y, w] = ITEM_BY_ID[equipped.k].face;
+      const zoom = 100 / w; // the pictures are 2:3
+      return `<span class="sq-face"><img class="sq-face-art" style="width:${(zoom * 100).toFixed(1)}%; left:${(50 - x * zoom).toFixed(1)}%; top:${(50 - y * zoom * 1.52).toFixed(1)}%;" src="${escHtml(this._art(`epic/${equipped.k}.jpg`))}" alt="" draggable="false" /></span>`;
+    }
     return `<span class="sq-face ${equipped.h ? "has-hat" : ""}">${this._renderFigure({ ...equipped, g: "" }, { pet: false })}</span>`;
   }
 
-  _renderThumb(item, body) {
+  // A champion as a full-art collectible card
+  _renderEpicCard(equipped, sizeClass) {
+    const champion = ITEM_BY_ID[equipped.k];
+    const title = equipped.t ? ITEM_BY_ID[equipped.t].name : "";
+    return `
+      <div class="sq-ecard sq-ecard-${sizeClass} is-${equipped.f}">
+        <div class="sq-ecard-in">
+          <img src="${escHtml(this._art(`epic/${champion.id}.jpg`))}" alt="${escHtml(champion.name)}" draggable="false" />
+          <div class="sq-ecard-foot">
+            <div class="sq-ecard-name">${escHtml(equipped.name)}</div>
+            ${title ? `<div class="sq-ecard-title">${escHtml(title)}</div>` : ""}
+            <div class="sq-ecard-type">${escHtml(champion.name)}</div>
+            <div class="sq-ecard-lore">${escHtml(champion.desc)}</div>
+          </div>
+        </div>
+        <i></i><i></i><i></i><i></i>
+        <div class="sq-ecard-level">${equipped.level}</div>
+      </div>
+    `;
+  }
+
+  _renderThumb(item, equipped) {
+    if (item.slot === "t") return `<div class="sq-title-thumb">${escHtml(item.name)}</div>`;
+    if (item.slot === "k" || item.slot === "f") return this._renderEpicCard({ ...equipped, [item.slot]: item.id, t: "" }, "sm");
+    const body = equipped.b;
     return item.slot === "c"
       ? this._renderFigure({ c: item.id, b: body })
       : `<img src="${escHtml(this._art(`${item.id}.png`))}" alt="${escHtml(item.name)}" />`;
   }
 
   _renderPaperDoll(equipped, sizeClass = "md", playerColor = "#fdbf6f") {
+    if (equipped.s === "e") return this._renderEpicCard(equipped, sizeClass);
     return `
       <div class="sq-doll sq-doll-${sizeClass}" style="--player-color: ${escHtml(playerColor)};">
         <div class="sq-doll-aura"></div>
@@ -1401,7 +1487,7 @@ class SkylightQuestCard extends HTMLElement {
     const cottageLocked = activeStats.bestStreak < unlockStreak;
     const tabs = [
       { id: "quest",   icon: "map", label: "Quest" },
-      { id: "hero",    icon: "hero", label: "Hero" },
+      { id: "hero",    icon: "hero", label: isEpic(activeStats) ? "Champion" : "Hero" },
       { id: "shop",    icon: "bag", label: "Shop" },
       { id: "cottage", icon: cottageLocked ? "lock" : "cottage", label: "Cottage" },
     ];
@@ -1682,8 +1768,10 @@ class SkylightQuestCard extends HTMLElement {
   _renderHeroTab(activePlayer, activeStats, unlockStreak) {
     const maxWeek = this._getMaxWeek();
     const badges = this._getBadges(activeStats, maxWeek, unlockStreak);
-    const curGroup = SHOP_CATS.find((c) => c.id === this._heroSlot) || SHOP_CATS[0];
-    const equippedId = activeStats.equipped[this._heroSlot] || "";
+    const epic = isEpic(activeStats);
+    const cats = catsFor(activeStats).filter((c) => WORN.has(c.id));
+    const curGroup = cats.find((c) => c.id === this._heroSlot) || cats[0];
+    const equippedId = activeStats.equipped[curGroup.id] || "";
 
     const cardsHtml = curGroup.items
       .map((it) => {
@@ -1692,13 +1780,13 @@ class SkylightQuestCard extends HTMLElement {
         return `
           <div class="sq-item-card ${isEq ? "is-equipped" : ""} ${!owned ? "is-locked" : ""}">
             <div class="sq-item-thumb">
-              ${this._renderThumb(it, activeStats.equipped.b)}
+              ${this._renderThumb(it, activeStats.equipped)}
             </div>
             <div class="sq-item-name">${escHtml(it.name)}</div>
             ${
               owned
-                ? `<button class="sq-btn-sm ${isEq ? "is-active" : ""}" data-action="equip" data-slot="${it.slot}" data-id="${isEq && it.slot !== "c" ? "" : it.id}">
-                    ${isEq ? (it.slot === "c" ? "Equipped" : "Unequip") : "Equip"}
+                ? `<button class="sq-btn-sm ${isEq ? "is-active" : ""}" data-action="equip" data-slot="${it.slot}" data-id="${isEq && !ALWAYS_ON[it.slot] ? "" : it.id}">
+                    ${isEq ? (ALWAYS_ON[it.slot] ? "Equipped" : "Unequip") : "Equip"}
                    </button>`
                 : `<button class="sq-btn-sm is-shop" data-action="goto-shop-item" data-id="${it.id}">
                     ${this._icon("lock")} ${it.cost} ★
@@ -1713,13 +1801,20 @@ class SkylightQuestCard extends HTMLElement {
       <div class="sq-split-grid">
         <div class="sq-stage-panel">
           ${this._renderPaperDoll(activeStats.equipped, "lg", `var(${activePlayer.colorVar}, ${activePlayer.color})`)}
-          <div class="sq-body-pick" role="group" aria-label="Hero">
-            ${[["b", "Boy"], ["g", "Girl"]]
-              .map(([id, label]) => `
-              <button class="${activeStats.equipped.b === id ? "is-active" : ""}" data-action="equip" data-slot="b" data-id="${id}" title="${label}" aria-label="${label}" aria-pressed="${activeStats.equipped.b === id}">
-                ${this._renderFace({ ...activeStats.equipped, b: id, h: "" })}
-              </button>`)
-              .join("")}
+          <div class="sq-picks">
+            ${epic ? "" : `<div class="sq-body-pick" role="group" aria-label="Hero">
+              ${[["b", "Boy"], ["g", "Girl"]]
+                .map(([id, label]) => `
+                <button class="${activeStats.equipped.b === id ? "is-active" : ""}" data-action="equip" data-slot="b" data-id="${id}" title="${label}" aria-label="${label}" aria-pressed="${activeStats.equipped.b === id}">
+                  ${this._renderFace({ ...activeStats.equipped, b: id, h: "" })}
+                </button>`)
+                .join("")}
+            </div>`}
+            <div class="sq-style-pick" role="group" aria-label="Style">
+              ${[["", "Storybook"], ["e", "Epic"]]
+                .map(([id, label]) => `<button class="${activeStats.equipped.s === id ? "is-active" : ""}" data-action="equip" data-slot="s" data-id="${id}" aria-pressed="${activeStats.equipped.s === id}">${label}</button>`)
+                .join("")}
+            </div>
           </div>
           <div class="sq-hero-stats">
             <div class="sq-hero-name" style="color: var(${activePlayer.colorVar}, ${activePlayer.color});">${escHtml(activePlayer.name)} · Level ${activeStats.level}</div>
@@ -1739,8 +1834,8 @@ class SkylightQuestCard extends HTMLElement {
         </div>
         <div class="sq-wardrobe-panel">
           <div class="sq-subswitch">
-            ${SHOP_CATS.slice(0, 4)
-              .map((c) => `<button class="sq-subbtn ${this._heroSlot === c.id ? "is-active" : ""}" data-action="set-hslot" data-slot="${c.id}">${this._icon(c.icon)} ${c.label}</button>`)
+            ${cats
+              .map((c) => `<button class="sq-subbtn ${curGroup.id === c.id ? "is-active" : ""}" data-action="set-hslot" data-slot="${c.id}">${this._icon(c.icon)} ${c.label}</button>`)
               .join("")}
           </div>
           <div class="sq-item-grid">${cardsHtml}</div>
@@ -1750,16 +1845,19 @@ class SkylightQuestCard extends HTMLElement {
   }
 
   _renderShopTab(activePlayer, activeStats, unlockStreak) {
-    const catItems = SHOP_CATS.find((c) => c.id === this._shopCat).items;
+    const cats = catsFor(activeStats);
+    const cat = (cats.find((c) => c.id === this._shopCat) || cats[0]).id;
+    const catItems = cats.find((c) => c.id === cat).items;
 
     // Live Try-On state
     let previewItem = ITEM_BY_ID[this._previewItemId] || null;
+    if (previewItem && previewItem.slot !== cat) previewItem = null;
     if (!previewItem && catItems.length > 0) {
       previewItem = catItems.find((i) => !activeStats.owned.has(i.id)) || catItems[0];
     }
 
     const previewEq = { ...activeStats.equipped };
-    if (previewItem && ["c", "h", "g", "p"].includes(previewItem.slot)) {
+    if (previewItem && WORN.has(previewItem.slot)) {
       previewEq[previewItem.slot] = previewItem.id;
     }
 
@@ -1767,7 +1865,7 @@ class SkylightQuestCard extends HTMLElement {
     const cottageUnlocked = activeStats.bestStreak >= unlockStreak;
 
     let previewStageHtml = "";
-    if (this._shopCat === "r") {
+    if (cat === "r") {
       previewStageHtml = `
         <div class="sq-reward-hero">
           <div class="sq-reward-emblem">${this._icon("gift")}</div>
@@ -1779,19 +1877,19 @@ class SkylightQuestCard extends HTMLElement {
     } else if (previewItem) {
       const owned = activeStats.owned.has(previewItem.id);
       const canAfford = activeStats.points >= previewItem.cost;
-      const isEq = ["c", "h", "g", "p"].includes(previewItem.slot) && activeStats.equipped[previewItem.slot] === previewItem.id;
+      const isEq = WORN.has(previewItem.slot) && activeStats.equipped[previewItem.slot] === previewItem.id;
       let actionBtn = "";
       if (!owned) {
         actionBtn = `<button class="sq-btn-primary ${!canAfford ? "is-disabled" : ""}" data-action="buy-item" data-id="${previewItem.id}">Buy for ${previewItem.cost} ★</button>`;
       } else if (isDecorPreview) {
         actionBtn = `<button class="sq-btn-primary" data-action="set-tab" data-tab="cottage">${cottageUnlocked ? `${this._icon("cottage")} Place in Cottage` : `${this._icon("lock")} Unlocks at ${unlockStreak}d Streak`}</button>`;
       } else {
-        actionBtn = `<button class="sq-btn-primary" data-action="equip" data-slot="${previewItem.slot}" data-id="${isEq && previewItem.slot !== "c" ? "" : previewItem.id}">${isEq ? "✓ Equipped" : "Equip Now"}</button>`;
+        actionBtn = `<button class="sq-btn-primary" data-action="equip" data-slot="${previewItem.slot}" data-id="${isEq && !ALWAYS_ON[previewItem.slot] ? "" : previewItem.id}">${isEq ? "✓ Equipped" : "Equip Now"}</button>`;
       }
 
       previewStageHtml = `
         <div class="sq-tryon-box">
-          <div class="sq-tryon-label">${isDecorPreview ? "Cottage Decor Preview" : "Live Hero Try-On"}</div>
+          <div class="sq-tryon-label">${isDecorPreview ? "Cottage Decor Preview" : isEpic(activeStats) ? "Card Preview" : "Live Hero Try-On"}</div>
           ${
             isDecorPreview
               ? `<div class="sq-decor-preview"><img src="${escHtml(this._art(`${previewItem.id}.png`))}" alt="${escHtml(previewItem.name)}" /></div>`
@@ -1810,7 +1908,7 @@ class SkylightQuestCard extends HTMLElement {
     }
 
     let gridHtml = "";
-    if (this._shopCat === "r") {
+    if (cat === "r") {
       const rewards = this._hass?.states["input_select.game_reward"]?.attributes?.options || [];
       gridHtml = `
         <div class="sq-rewards-list">
@@ -1848,7 +1946,7 @@ class SkylightQuestCard extends HTMLElement {
                 <div class="sq-item-card ${isPrev ? "is-previewing" : ""} ${owned ? "is-owned" : ""}"
                      data-action="preview-item" data-id="${it.id}">
                   <div class="sq-item-thumb">
-                    ${this._renderThumb(it, activeStats.equipped.b)}
+                    ${this._renderThumb(it, activeStats.equipped)}
                   </div>
                   <div class="sq-item-name">${escHtml(it.name)}</div>
                   ${
@@ -1869,9 +1967,9 @@ class SkylightQuestCard extends HTMLElement {
         <div class="sq-stage-panel sq-shop-preview">${previewStageHtml}</div>
         <div class="sq-wardrobe-panel">
           <div class="sq-subswitch">
-            ${SHOP_CATS.map((c) => `<button class="sq-subbtn ${this._shopCat === c.id ? "is-active" : ""}" data-action="set-shopcat" data-cat="${c.id}">${this._icon(c.icon)} ${c.label}</button>`).join("")}
+            ${cats.map((c) => `<button class="sq-subbtn ${cat === c.id ? "is-active" : ""}" data-action="set-shopcat" data-cat="${c.id}">${this._icon(c.icon)} ${c.label}</button>`).join("")}
           </div>
-          ${this._shopCat === "d" && !cottageUnlocked ? `<div class="sq-cottage-banner">${this._icon("lock")} ${escHtml(activePlayer.name)}'s Cottage unlocks at a <strong>${unlockStreak}-day</strong> best streak (currently ${activeStats.bestStreak}d) — items bought now stay saved!</div>` : ""}
+          ${cat === "d" && !cottageUnlocked ? `<div class="sq-cottage-banner">${this._icon("lock")} ${escHtml(activePlayer.name)}'s Cottage unlocks at a <strong>${unlockStreak}-day</strong> best streak (currently ${activeStats.bestStreak}d) — items bought now stay saved!</div>` : ""}
           ${gridHtml}
         </div>
       </div>
@@ -2000,6 +2098,8 @@ class SkylightQuestCard extends HTMLElement {
     else if (this._tab === "shop") bodyHtml = this._renderShopTab(activePlayer, activeStats, unlockStreak);
     else bodyHtml = this._renderCottageTab(activePlayer, activeStats, unlockStreak);
 
+    if (isEpic(activeStats)) this._loadEpicFont();
+
     // The celebration sits outside the re-rendered part, so a state update
     // arriving halfway through doesn't restart its animation.
     if (!this.shadowRoot.querySelector(".sq-mount")) {
@@ -2012,7 +2112,7 @@ class SkylightQuestCard extends HTMLElement {
     this._lastView = view;
     this.shadowRoot.querySelector(".sq-mount").innerHTML = `
       <ha-card class="sq-card">
-        <div class="sq-root" data-mode="${escHtml(mode)}" style="${heightStyle}${this._artVars()}">
+        <div class="sq-root ${isEpic(activeStats) ? "is-epic" : ""}" data-mode="${escHtml(mode)}" style="${heightStyle}${this._artVars()}">
           ${this._renderTopBar(activePlayer, activeStats, unlockStreak)}
           <main class="sq-main">${bodyHtml}</main>
           <div class="sq-toast-slot"></div>
@@ -2176,6 +2276,9 @@ const STYLES = `
     font-family: var(--primary-font-family, 'Ovo', Georgia, serif);
     color: #2a2420;
     --ink: #2a2420;
+    --line: #2a2420;
+    --sheet: 255, 255, 255;
+    --card: 250, 243, 229;
     --parchment: #f6ebd4;
     --parchment-deep: #ead2aa;
     --gold: #f5b700;
@@ -2191,8 +2294,8 @@ const STYLES = `
   }
 
   ha-card.sq-card {
-    background: rgba(250, 243, 229, 0.88);
-    border: 2px solid var(--ink);
+    background: rgba(var(--card), 0.88);
+    border: 2px solid var(--line);
     border-radius: 22px;
     box-shadow: 0 6px 20px rgba(42, 36, 32, 0.12);
     overflow: hidden;
@@ -2275,8 +2378,8 @@ const STYLES = `
     gap: 5px;
     padding: 5px 9px;
     border-radius: 999px;
-    border: 2px solid var(--ink);
-    background: rgba(255, 255, 255, 0.78);
+    border: 2px solid var(--line);
+    background: rgba(var(--sheet), 0.78);
     font-family: inherit;
     font-size: 0.9em;
     font-weight: 600;
@@ -2288,23 +2391,23 @@ const STYLES = `
   .sq-pill:hover { transform: translateY(-1px); }
   .sq-pill.is-active {
     background: var(--p-col);
-    box-shadow: 0 2px 0 var(--ink);
+    box-shadow: 0 2px 0 var(--line);
   }
   .sq-pill-dot {
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background: var(--p-col);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--line);
     flex: 0 0 auto;
   }
   .sq-pill.is-active .sq-pill-dot {
-    background: #fff;
+    background: var(--panel, #fff);
   }
   .sq-pill-prog {
     font-size: 0.82em;
     opacity: 0.82;
-    background: rgba(255, 255, 255, 0.65);
+    background: rgba(var(--sheet), 0.65);
     padding: 1px 5px;
     border-radius: 999px;
   }
@@ -2322,7 +2425,7 @@ const STYLES = `
     gap: 4px;
     background: var(--gold);
     color: var(--ink);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--line);
     border-radius: 999px;
     padding: 4px 10px;
     font-weight: 700;
@@ -2330,8 +2433,8 @@ const STYLES = `
   }
 
   .sq-meta-pill {
-    background: rgba(255, 255, 255, 0.75);
-    border: 1.5px solid var(--ink);
+    background: rgba(var(--sheet), 0.75);
+    border: 1.5px solid var(--line);
     border-radius: 999px;
     padding: 4px 10px;
     font-size: 0.85em;
@@ -2347,7 +2450,7 @@ const STYLES = `
   .sq-nav-btn {
     background: #393745;
     color: #fffaf0;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--line);
     border-radius: 999px;
     padding: 4px 10px;
     font-family: inherit;
@@ -2377,8 +2480,8 @@ const STYLES = `
     gap: 5px;
     padding: 6px 14px;
     border-radius: 12px;
-    border: 2px solid var(--ink);
-    background: rgba(255, 255, 255, 0.7);
+    border: 2px solid var(--line);
+    background: rgba(var(--sheet), 0.7);
     font-family: inherit;
     font-size: 0.95em;
     font-weight: 700;
@@ -2387,7 +2490,7 @@ const STYLES = `
   }
   .sq-tab.is-active {
     background: var(--gold);
-    box-shadow: 0 2px 0 var(--ink);
+    box-shadow: 0 2px 0 var(--line);
   }
 
   .sq-active-summary {
@@ -2395,14 +2498,14 @@ const STYLES = `
     align-items: center;
     gap: 8px;
     font-size: 0.88em;
-    background: rgba(255, 255, 255, 0.68);
+    background: rgba(var(--sheet), 0.68);
     border: 1.5px solid rgba(42, 36, 32, 0.45);
     border-radius: 999px;
     padding: 3px 12px;
   }
   .sq-sum-badge {
     background: var(--p-col);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--line);
     border-radius: 999px;
     padding: 1px 8px;
     font-weight: 700;
@@ -2471,7 +2574,7 @@ const STYLES = `
     width: 100%;
     max-height: 100%;
     border-radius: 16px;
-    border: 2.5px solid var(--ink);
+    border: 2.5px solid var(--line);
     overflow: hidden;
     background: var(--parchment-deep);
     box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
@@ -2529,7 +2632,7 @@ const STYLES = `
     height: clamp(32px, 3.6vw, 48px);
     border-radius: 50%;
     background: var(--p-col);
-    border: 2.5px solid var(--ink);
+    border: 2.5px solid var(--line);
     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.32);
     overflow: hidden;
     display: flex;
@@ -2546,8 +2649,8 @@ const STYLES = `
 
   .sq-token-tag {
     margin-top: 1px;
-    background: rgba(255, 250, 240, 0.94);
-    border: 1.5px solid var(--ink);
+    background: rgba(var(--card), 0.94);
+    border: 1.5px solid var(--line);
     border-radius: 6px;
     padding: 0 4px;
     font-size: 0.66em;
@@ -2572,8 +2675,8 @@ const STYLES = `
     pointer-events: none;
   }
   .sq-map-hud, .sq-map-chip {
-    background: rgba(250, 243, 229, 0.92);
-    border: 2px solid var(--ink);
+    background: rgba(var(--card), 0.92);
+    border: 2px solid var(--line);
     border-radius: 999px;
     padding: 3px 10px;
     font-family: inherit;
@@ -2672,7 +2775,7 @@ const STYLES = `
   .sq-map-chip img:not(.sq-ico) { width: 20px; height: 20px; margin: -3px 0; object-fit: contain; }
   .sq-sign-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
   .sq-sign-time { display: flex; align-items: center; gap: 3px; font-size: 0.78em; font-weight: 700; white-space: nowrap; }
-  .sq-sign-time i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); }
+  .sq-sign-time i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--line); }
   .sq-sign-name { font-size: 0.9em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sq-sign.is-past { opacity: 0.62; }
   .sq-sign.is-past .sq-sign-name { text-decoration: line-through; }
@@ -2696,7 +2799,7 @@ const STYLES = `
       linear-gradient(90deg, rgba(52, 28, 62, 0) 0, rgba(52, 28, 62, 0.78) 170px, rgba(52, 28, 62, 0.86)),
       var(--art-peaks) 94% 30% / 230% auto;
     color: #fff6e4;
-    border: 2.5px solid var(--ink);
+    border: 2.5px solid var(--line);
     border-radius: 16px;
   }
   .sq-boss-art { width: 112px; height: 112px; margin: -4px 0; flex: 0 0 auto; animation: sq-bob 3s ease-in-out infinite; }
@@ -2706,8 +2809,8 @@ const STYLES = `
   .sq-boss-taunt { flex: 1 1 auto; min-width: 0; font-style: italic; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sq-boss-meta { display: flex; gap: 10px; white-space: nowrap; font-weight: 700; }
   .sq-boss-reward { font-weight: 700; color: #ffd98a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sq-boss-bar { display: flex; height: 20px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: rgba(246, 235, 212, 0.28); }
-  .sq-boss-bar span { border-right: 1.5px solid var(--ink); transition: width 0.4s ease; }
+  .sq-boss-bar { display: flex; height: 20px; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; background: rgba(246, 235, 212, 0.28); }
+  .sq-boss-bar span { border-right: 1.5px solid var(--line); transition: width 0.4s ease; }
   .sq-boss.is-hit .sq-boss-art { animation: sq-hit 0.6s ease; }
   .sq-boss.is-defeated { background: linear-gradient(90deg, rgba(31, 95, 73, 0.35), rgba(31, 95, 73, 0.9) 170px), var(--art-peaks) 94% 30% / 230% auto; }
   .sq-boss.is-defeated .sq-boss-art { animation: none; transform: rotate(84deg) scale(0.86); filter: saturate(0.45); }
@@ -2740,8 +2843,8 @@ const STYLES = `
     text-align: center;
     max-width: min(86%, 760px);
     padding: 22px 36px;
-    background: #fff8e6;
-    border: 3px solid var(--ink);
+    background: var(--panel, #fff8e6);
+    border: 3px solid var(--line);
     border-radius: 24px;
     box-shadow: 0 8px 0 var(--ink);
     animation: sq-pop 0.6s cubic-bezier(.2, 1.6, .4, 1);
@@ -2768,8 +2871,8 @@ const STYLES = `
 
   /* --- Panel Cards (Tasks, Leaderboard, Wardrobe, Tray) --- */
   .sq-panel-card {
-    background: rgba(255, 255, 255, 0.78);
-    border: 2px solid var(--ink);
+    background: rgba(var(--sheet), 0.78);
+    border: 2px solid var(--line);
     border-radius: 16px;
     padding: 10px;
     display: flex;
@@ -2799,13 +2902,13 @@ const STYLES = `
     height: 14px;
     border-radius: 4px;
     background: var(--p-col);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--line);
   }
   .sq-count-badge {
     font-size: 0.82em;
     font-weight: 700;
     background: var(--parchment);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--line);
     border-radius: 999px;
     padding: 2px 8px;
   }
@@ -2814,7 +2917,7 @@ const STYLES = `
     height: 8px;
     border-radius: 999px;
     background: rgba(42, 36, 32, 0.12);
-    border: 1px solid var(--ink);
+    border: 1px solid var(--line);
     overflow: hidden;
     flex: 0 0 auto;
   }
@@ -2840,14 +2943,14 @@ const STYLES = `
     padding: 7px 9px;
     border-radius: 10px;
     border: 1.5px solid rgba(42, 36, 32, 0.45);
-    background: #fffdf8;
+    background: var(--panel, #fffdf8);
     font-family: inherit;
     font-size: 0.92em;
     text-align: left;
     cursor: pointer;
     color: var(--ink);
   }
-  .sq-task-row:hover { background: #fff6dc; }
+  .sq-task-row:hover { background: var(--panel-hi, #fff6dc); }
   .sq-task-row.is-done {
     background: rgba(45, 138, 104, 0.12);
     border-color: var(--emerald);
@@ -2861,8 +2964,8 @@ const STYLES = `
     width: 22px;
     height: 22px;
     border-radius: 6px;
-    border: 2px solid var(--ink);
-    background: #fff;
+    border: 2px solid var(--line);
+    background: var(--panel, #fff);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2896,12 +2999,12 @@ const STYLES = `
   .sq-select {
     flex: 1 1 auto;
     min-width: 0;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--line);
     border-radius: 10px;
     padding: 5px 8px;
     font-family: inherit;
     font-size: 0.85em;
-    background: #fff;
+    background: var(--panel, #fff);
     color: var(--ink);
   }
 
@@ -2912,15 +3015,15 @@ const STYLES = `
     padding: 5px 8px;
     border-radius: 10px;
     border: 1.5px solid rgba(42, 36, 32, 0.35);
-    background: #fffdf8;
+    background: var(--panel, #fffdf8);
     font-family: inherit;
     cursor: pointer;
     text-align: left;
     color: var(--ink);
   }
   .sq-lb-row.is-selected {
-    border: 2px solid var(--ink);
-    background: #fff3cc;
+    border: 2px solid var(--line);
+    background: var(--panel-hi, #fff3cc);
   }
   .sq-lb-rank {
     width: 22px;
@@ -2933,7 +3036,7 @@ const STYLES = `
     height: 34px;
     flex: 0 0 auto;
     border-radius: 50%;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--line);
     background: var(--p-col);
   }
   .sq-lb-info {
@@ -2958,7 +3061,7 @@ const STYLES = `
     font-weight: 700;
     font-size: 0.95em;
     background: var(--gold);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--line);
     border-radius: 999px;
     padding: 2px 8px;
     white-space: nowrap;
@@ -2975,8 +3078,8 @@ const STYLES = `
     flex: 1 1 auto;
     padding: 5px 8px;
     border-radius: 10px;
-    border: 2px solid var(--ink);
-    background: rgba(255, 255, 255, 0.72);
+    border: 2px solid var(--line);
+    background: rgba(var(--sheet), 0.72);
     font-family: inherit;
     font-size: 0.84em;
     font-weight: 700;
@@ -2991,7 +3094,7 @@ const STYLES = `
   .sq-btn-primary {
     padding: 6px 12px;
     border-radius: 10px;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--line);
     background: var(--gold);
     color: var(--ink);
     font-family: inherit;
@@ -2999,7 +3102,7 @@ const STYLES = `
     font-size: 0.88em;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 2px 0 var(--ink);
+    box-shadow: 0 2px 0 var(--line);
   }
   .sq-btn-primary:hover { filter: brightness(1.04); }
   .sq-btn-primary.is-disabled {
@@ -3010,8 +3113,8 @@ const STYLES = `
   .sq-btn-sm {
     padding: 4px 9px;
     border-radius: 8px;
-    border: 1.5px solid var(--ink);
-    background: #fff;
+    border: 1.5px solid var(--line);
+    background: var(--panel, #fff);
     color: var(--ink);
     font-family: inherit;
     font-size: 0.8em;
@@ -3040,8 +3143,8 @@ const STYLES = `
   }
 
   .sq-stage-panel {
-    background: rgba(255, 255, 255, 0.82);
-    border: 2px solid var(--ink);
+    background: rgba(var(--sheet), 0.82);
+    border: 2px solid var(--line);
     border-radius: 16px;
     padding: 12px;
     display: flex;
@@ -3053,8 +3156,8 @@ const STYLES = `
   }
 
   .sq-wardrobe-panel {
-    background: rgba(255, 255, 255, 0.78);
-    border: 2px solid var(--ink);
+    background: rgba(var(--sheet), 0.78);
+    border: 2px solid var(--line);
     border-radius: 16px;
     padding: 10px;
     display: flex;
@@ -3157,7 +3260,7 @@ const STYLES = `
   }
   .sq-badge-chip {
     background: var(--parchment);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--line);
     border-radius: 999px;
     padding: 2px 8px;
     font-size: 0.78em;
@@ -3178,7 +3281,7 @@ const STYLES = `
 
   .sq-item-card {
     position: relative;
-    background: #fffdf8;
+    background: var(--panel, #fffdf8);
     border: 2px solid rgba(42, 36, 32, 0.45);
     border-radius: 14px;
     padding: 8px;
@@ -3192,8 +3295,8 @@ const STYLES = `
   .sq-item-card.is-previewing,
   .sq-item-card.is-equipped {
     border-color: var(--ink);
-    background: #fff6dc;
-    box-shadow: 0 2px 0 var(--ink);
+    background: var(--panel-hi, #fff6dc);
+    box-shadow: 0 2px 0 var(--line);
   }
   .sq-item-card.is-locked { opacity: 0.88; }
 
@@ -3247,7 +3350,7 @@ const STYLES = `
     align-items: center;
     justify-content: center;
     background: var(--parchment);
-    border: 2px solid var(--ink);
+    border: 2px solid var(--line);
     border-radius: 14px;
     padding: 10px;
   }
@@ -3275,14 +3378,14 @@ const STYLES = `
   .sq-shop-bal {
     font-weight: 700;
     background: var(--parchment);
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--line);
     border-radius: 999px;
     padding: 3px 10px;
   }
 
   .sq-cottage-banner {
-    background: #fff4d6;
-    border: 1.5px solid var(--ink);
+    background: var(--panel-hi, #fff4d6);
+    border: 1.5px solid var(--line);
     border-radius: 10px;
     padding: 5px 9px;
     font-size: 0.82em;
@@ -3302,7 +3405,7 @@ const STYLES = `
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: #fffdf8;
+    background: var(--panel, #fffdf8);
     border: 2px solid rgba(42, 36, 32, 0.45);
     border-radius: 12px;
     padding: 8px 12px;
@@ -3346,7 +3449,7 @@ const STYLES = `
     max-height: 100%;
     aspect-ratio: 16 / 9;
     border-radius: 16px;
-    border: 2.5px solid var(--ink);
+    border: 2.5px solid var(--line);
     overflow: hidden;
     background: var(--parchment-deep);
     touch-action: none;
@@ -3379,8 +3482,8 @@ const STYLES = `
     padding: 14px;
   }
   .sq-locked-card {
-    background: rgba(250, 243, 229, 0.96);
-    border: 2.5px solid var(--ink);
+    background: rgba(var(--card), 0.96);
+    border: 2.5px solid var(--line);
     border-radius: 18px;
     padding: 14px 18px;
     max-width: 480px;
@@ -3404,8 +3507,8 @@ const STYLES = `
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 2px solid var(--ink);
-    background: #fff;
+    border: 2px solid var(--line);
+    background: var(--panel, #fff);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3424,7 +3527,7 @@ const STYLES = `
   }
   .sq-tier-pills span {
     background: var(--parchment);
-    border: 1px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 999px;
     padding: 2px 8px;
   }
@@ -3461,8 +3564,8 @@ const STYLES = `
     position: absolute;
     left: 10px;
     bottom: 8px;
-    background: rgba(250, 243, 229, 0.9);
-    border: 1.5px solid var(--ink);
+    background: rgba(var(--card), 0.9);
+    border: 1.5px solid var(--line);
     border-radius: 999px;
     padding: 2px 10px;
     font-size: 0.76em;
@@ -3472,8 +3575,8 @@ const STYLES = `
   }
 
   .sq-cottage-tray-col {
-    background: rgba(255, 255, 255, 0.8);
-    border: 2px solid var(--ink);
+    background: rgba(var(--sheet), 0.8);
+    border: 2px solid var(--line);
     border-radius: 16px;
     padding: 10px;
     display: flex;
@@ -3503,7 +3606,7 @@ const STYLES = `
     padding: 6px;
     border-radius: 10px;
     border: 1.5px solid rgba(42, 36, 32, 0.45);
-    background: #fffdf8;
+    background: var(--panel, #fffdf8);
     font-family: inherit;
     font-size: 0.78em;
     font-weight: 700;
@@ -3544,7 +3647,7 @@ const STYLES = `
   .sq-toast {
     padding: 7px 16px;
     border-radius: 999px;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--line);
     font-weight: 700;
     font-size: 0.92em;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
@@ -3554,6 +3657,87 @@ const STYLES = `
   .sq-toast-emerald { background: var(--emerald); color: #fff; }
   .sq-toast-warn { background: var(--crimson); color: #fff; }
   .sq-toast-muted { background: var(--parchment); color: var(--ink); }
+
+  /* --- Epic style --- */
+  .sq-root.is-epic {
+    --ink: #ece2c8;
+    --line: #75623c;
+    --sheet: 34, 31, 42;
+    --card: 24, 21, 30;
+    --panel: #221f2a;
+    --panel-hi: #3a3040;
+    --parchment: #2c2733;
+    --parchment-deep: #17141d;
+    --gold: #c99a3c;
+    --emerald: #6fb58a;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 30% 0%, #37304a 0%, #1b1823 48%, #0e0c13 100%);
+  }
+  .is-epic .sq-brand-title, .is-epic .sq-tab, .is-epic .sq-panel-title, .is-epic .sq-hero-name,
+  .is-epic .sq-subbtn, .is-epic .sq-boss-name, .is-epic .sq-tryon-title, .is-epic .sq-item-name,
+  .sq-ecard-name, .sq-ecard-title, .sq-title-thumb { font-family: "Quest Cinzel", "Trajan Pro", Georgia, serif; }
+  .is-epic .sq-ico { filter: grayscale(1) sepia(1) saturate(2.1) brightness(1.12); }
+  .is-epic .sq-map-bg { filter: saturate(0.62) contrast(1.22) brightness(0.62); }
+  .is-epic .sq-boss-art { filter: saturate(0.7) contrast(1.15) brightness(0.8); }
+  .is-epic .sq-tab.is-active, .is-epic .sq-subbtn.is-active, .is-epic .sq-btn-primary, .is-epic .sq-btn-sm.is-buy,
+  .is-epic .sq-balance-pill, .is-epic .sq-lb-pts, .is-epic .sq-map-token.is-selected .sq-token-tag,
+  .is-epic .sq-pill.is-active, .is-epic .sq-sum-badge, .is-epic .sq-streak-stone.is-lit { color: #17120a; }
+  .is-epic .sq-pill.is-active .sq-pill-prog { background: rgba(255, 255, 255, 0.45); color: #17120a; }
+  .sq-cel-card.is-epic { background: radial-gradient(ellipse at 50% 0%, #3a3150, #14111b 75%); color: #ece2c8; border-color: #c99a3c; }
+  .sq-cel-card.is-epic h2 { font-family: "Quest Cinzel", Georgia, serif; color: #f0cf86; }
+  .sq-cel-card.is-epic .sq-cel-chest { display: none; }
+  .is-epic .sq-tryon-label, .is-epic .sq-tryon-desc, .is-epic .sq-empty-note { color: #b8aa8a; }
+  .is-epic .sq-sign, .is-epic .sq-sign * { color: #2a2420; }
+  .is-epic select { color: var(--ink); }
+
+  .sq-picks { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
+  .sq-style-pick { display: flex; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .sq-style-pick button { border: 0; padding: 7px 16px; font: inherit; font-size: 0.9em; font-weight: 700; color: var(--ink); background: rgba(var(--sheet), 0.7); cursor: pointer; }
+  .sq-style-pick button.is-active { background: var(--gold); color: #17120a; }
+  .sq-face .sq-face-art { position: absolute; max-width: none; height: auto; }
+
+  /* Collectible card. Sizes are in em, so one font-size scales all of it. */
+  .sq-ecard {
+    --f1: #6d7078; --f2: #23252b; --f3: #a9adb6; --glow: rgba(0, 0, 0, 0);
+    position: relative; flex: 0 0 auto; box-sizing: border-box; width: 20em; height: 29.6em; padding: 0.72em; border-radius: 1.1em;
+    color: #f3ead2; font-size: 10px; text-align: left;
+    background: linear-gradient(135deg, var(--f3) 0%, var(--f1) 12%, var(--f2) 38%, var(--f1) 52%, var(--f2) 70%, var(--f3) 100%);
+    box-shadow: 0 0.6em 1.6em rgba(0, 0, 0, 0.55), 0 0 1.8em var(--glow), inset 0 0 0 0.12em rgba(0, 0, 0, 0.75), inset 0 0.12em 0.3em rgba(255, 255, 255, 0.35);
+  }
+  .sq-ecard-lg { font-size: 19px; }
+  .sq-ecard-md { font-size: 17px; }
+  .sq-ecard-cel { font-size: 11px; margin: 0 6px 34px; }
+  .sq-ecard-sm { font-size: 5.6px; }
+  .sq-root[data-mode="portrait"] .sq-ecard-lg, .sq-root[data-mode="portrait"] .sq-ecard-md { font-size: 13.5px; }
+  .sq-root[data-mode="portrait-half"] .sq-ecard-lg, .sq-root[data-mode="portrait-half"] .sq-ecard-md { font-size: 11px; }
+  .sq-ecard-in { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 0.5em; box-shadow: 0 0 0 0.14em #0b0a0e, 0 0 0 0.26em var(--f3); }
+  .sq-ecard-in > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .sq-ecard-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 1.6em rgba(0, 0, 0, 0.6); }
+  .sq-ecard-name { font-size: 2em; line-height: 1.1; letter-spacing: 0.03em; text-shadow: 0 0.08em 0.2em #000; }
+  .sq-ecard-foot { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 4.2em 3.4em 0.9em 1em; background: linear-gradient(180deg, rgba(10, 8, 14, 0), rgba(10, 8, 14, 0.86) 48%, rgba(10, 8, 14, 0.96)); }
+  .sq-ecard-title { font-size: 1.12em; color: #f0cf86; line-height: 1.2; }
+  .sq-ecard-type { font-size: 0.86em; font-weight: 700; letter-spacing: 0.03em; margin-top: 0.15em; }
+  .sq-ecard-lore { font-size: 0.76em; font-style: italic; opacity: 0.86; margin-top: 0.4em; padding-top: 0.4em; border-top: 0.1em solid var(--f1); line-height: 1.3; }
+  .sq-ecard-level { position: absolute; z-index: 2; right: -0.15em; bottom: -0.15em; width: 2.1em; height: 2.1em; font-size: 1.7em; display: flex; align-items: center; justify-content: center; font-family: "Quest Cinzel", Georgia, serif; font-weight: 700; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: radial-gradient(circle at 50% 35%, var(--f1), #0d0b11 72%); }
+  .sq-ecard > i { position: absolute; z-index: 1; width: 1.5em; height: 1.5em; transform: rotate(45deg); border-radius: 0.2em; background: linear-gradient(135deg, var(--f3), var(--f2)); box-shadow: 0 0 0 0.12em #0b0a0e; }
+  .sq-ecard > i:nth-of-type(1) { left: -0.3em; top: -0.3em; }
+  .sq-ecard > i:nth-of-type(2) { right: -0.3em; top: -0.3em; }
+  .sq-ecard > i:nth-of-type(3) { left: -0.3em; bottom: -0.3em; }
+  .sq-ecard > i:nth-of-type(4) { display: none; }
+  .sq-ecard-sm .sq-ecard-level, .sq-ecard-sm .sq-ecard-foot { display: none; }
+  .sq-ecard.is-f_brz { --f1: #8a5a30; --f2: #3b2110; --f3: #d79c62; }
+  .sq-ecard.is-f_slv { --f1: #9fb0c4; --f2: #4a586b; --f3: #eef5fc; --glow: rgba(190, 215, 245, 0.35); }
+  .sq-ecard.is-f_frs { --f1: #5fb2d6; --f2: #1b4766; --f3: #dff6ff; --glow: rgba(120, 210, 255, 0.55); }
+  .sq-ecard.is-f_emb { --f1: #c2491b; --f2: #2a0d08; --f3: #ffb14a; --glow: rgba(255, 110, 30, 0.6); }
+  .sq-ecard.is-f_gld { --f1: #c9952f; --f2: #6b430d; --f3: #ffe9a6; --glow: rgba(255, 200, 80, 0.45); }
+  .sq-ecard.is-f_vod { --f1: #57308a; --f2: #0c0616; --f3: #b78cf0; --glow: rgba(150, 80, 255, 0.6); }
+  .sq-ecard.is-f_stm { --f1: #2f7fd6; --f2: #0a1c44; --f3: #c9f2ff; --glow: rgba(70, 170, 255, 0.75); }
+  .sq-ecard-lg.is-f_emb, .sq-ecard-lg.is-f_vod, .sq-ecard-lg.is-f_stm { animation: sq-eglow 3.4s ease-in-out infinite alternate; }
+  @keyframes sq-eglow { to { filter: brightness(1.13); } }
+  .sq-title-thumb { font-size: 1.02em; line-height: 1.25; color: #f0cf86; text-align: center; }
+  .sq-root.is-epic .sq-item-thumb { width: 118px; height: 172px; }
+  .sq-root.is-epic .sq-item-thumb:has(.sq-title-thumb), .sq-root.is-epic .sq-item-thumb:has(> img) { height: 84px; }
+  @media (prefers-reduced-motion: reduce) { .sq-ecard { animation: none !important; } }
 `;
 
 customElements.define("skylight-quest-card", SkylightQuestCard);

@@ -287,7 +287,7 @@ export class MockHassServer {
       states[`input_boolean.${key}_active_today`] = { state: p.active_today ? "on" : "off", attributes: {} };
       // Like the package: 42 items per helper
       const ownedIds = p.owned.split(",").filter(Boolean);
-      ["owned", "owned_2", "owned_3"].forEach((f, i) => {
+      ["owned", "owned_2", "owned_3", "owned_4"].forEach((f, i) => {
         states[`input_text.${key}_${f}`] = { state: ownedIds.slice(i * 42, i * 42 + 42).join(","), attributes: {} };
       });
       states[`input_text.${key}_equipped`] = { state: p.equipped, attributes: {} };
@@ -413,7 +413,7 @@ export class MockHassServer {
         p.points -= cost;
         owned.push(iid);
         p.owned = owned.join(",");
-        if (/^[chgp]_/.test(iid)) {
+        if (/^[chgpkft]_/.test(iid)) {
           this._setEquipSlot(p, iid[0], iid);
         }
         this._save();
@@ -435,13 +435,13 @@ export class MockHassServer {
   }
 
   _setEquipSlot(p, slot, iid) {
-    const map = { c: "c_vil", h: "", g: "", p: "", b: "" };
+    const map = { c: "c_vil", h: "", g: "", p: "", b: "", k: "", f: "", t: "", s: "" };
     for (const part of (p.equipped || "").split(";")) {
       const [k, v] = part.split("=");
       if (k in map && v) map[k] = v;
     }
     if (slot in map) map[slot] = iid;
     if (!map.c) map.c = "c_vil";
-    p.equipped = `c=${map.c};h=${map.h};g=${map.g};p=${map.p};b=${map.b}`;
+    p.equipped = Object.entries(map).map(([k, v]) => `${k}=${v}`).join(";");
   }
 }
