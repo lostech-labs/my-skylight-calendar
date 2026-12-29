@@ -95,6 +95,7 @@ You must have [HACS](https://hacs.xyz/) installed. Please install the following 
 * `layout-card` (Required for the Sections view)
 * `button-card` (Required for the popup to add event and parent controls)
 * **Local Custom Card:** Copy `www/skylight-quest/` (including `skylight-quest-card.js` and `art/`) to `/config/www/skylight-quest/` and register `/local/skylight-quest/skylight-quest-card.js` (JavaScript Module) under **Settings → Dashboards → Resources**.
+* **On-Screen Keyboard (optional):** Copy `www/skylight-keyboard/` to `/config/www/skylight-keyboard/` and register `/local/skylight-keyboard/skylight-keyboard.js?v=1` (JavaScript Module) the same way. See [On-Screen Keyboard](#%EF%B8%8F-on-screen-keyboard-optional).
 
 *Note: In Settings → Devices & Services, make sure Browser Mod appears as an Integration (tile) and not only under HACS. 
 If it isn’t there, click Add Integration → Browser Mod and finish the flow, then restart HA.
@@ -206,6 +207,19 @@ From top to bottom it shows:
 * **Kiosk:** to show this layout with the Windows kiosk scripts, pass the portrait dashboard's URL (ending in `/family-calendar-portrait`) to `windows-kiosk/3-install-kiosk.ps1 -Url ...`.
 * **Adding items:** the lists are check-off only on this screen. Add items from the Home Assistant app or the To-do lists panel. To clear ticked items, use the menu next to "Completed".
 * **Page arrow:** the current page is stored in a helper, so it is shared by every screen showing this dashboard.
+
+---
+
+## ⌨️ On-Screen Keyboard (Optional)
+
+For a wall display without a keyboard. Tap a text field in a card, a pop-up or a Home Assistant dialog and a keyboard appears; number fields get a number pad. It stays at the bottom of the screen, or moves just above the field if it would cover it there.
+
+* **Enter** saves the field. In a to-do list it adds the item and stays open for the next one. **▼** hides the keyboard, which also saves what you typed.
+* **Shift:** tap for one capital, tap twice quickly for caps lock.
+* **When it opens:** when a field is *touched* on a Windows or Linux screen. Phones and tablets keep their own keyboard, and it stays away when you use a mouse.
+* **To change that for one browser**, open a dashboard once with `?keyboard=on` (always, also with a mouse), `?keyboard=off` or `?keyboard=auto` at the end of its address. The browser remembers it.
+* **Colors:** set `skylight-keyboard-background`, `-key`, `-key-alt`, `-text` or `-accent` in your theme.
+* It loads with a dashboard, so it is not available on the Home Assistant login page.
 
 ---
 
