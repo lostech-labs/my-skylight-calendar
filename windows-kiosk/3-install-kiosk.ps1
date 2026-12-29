@@ -1,11 +1,11 @@
 # Step 3 - Open the calendar full-screen on the touchscreen every time you log in.
 # Run as your normal user (no admin needed):
-#   powershell -ExecutionPolicy Bypass -File "C:\Users\Family\devProjects\my-skylight-calendar\windows-kiosk\3-install-kiosk.ps1" -Url "http://192.168.1.220/dashboard-skylight/family-calendar"
+#   powershell -ExecutionPolicy Bypass -File "C:\Users\Family\devProjects\my-skylight-calendar\windows-kiosk\3-install-kiosk.ps1" -Url "http://192.168.1.220/dashboard-skylight-portrait/family-calendar-portrait"
 #
 # Exit kiosk: Alt+F4 (or swipe from the left / Ctrl+Alt+Del with a keyboard).
 
 param(
-    [string]$Url = 'http://192.168.1.220/dashboard-skylight/family-calendar',
+    [string]$Url = 'http://192.168.1.220/dashboard-skylight-portrait/family-calendar-portrait',
     [switch]$NoLaunch
 )
 
